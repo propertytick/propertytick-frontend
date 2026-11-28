@@ -9,6 +9,7 @@ import Loader from '@/components/ui/Loader';
 import { formatPrice } from '@/lib/utils';
 import MyAdvertisements from '@/components/MyAdvertisements';
 import AdvertisementBanner from '@/components/AdvertisementBanner';
+import toast from 'react-hot-toast';
 
 
 export default function DashboardPage() {
@@ -44,6 +45,8 @@ export default function DashboardPage() {
   };
   fetchData();
 }, [isColonizer]);
+
+
 
   const handleDelete = async (propertyId, e) => {
     e.preventDefault();
@@ -364,6 +367,21 @@ export default function DashboardPage() {
                         <Trash2 className="w-4 h-4" />
                       )}
                     </button>
+					<button
+          onClick={async () => {
+            try {
+              await api.post('/advertisements/mark-pending', { projectId: p._id });
+              toast.success('Project marked as pending!');
+              window.location.reload(); 
+            } catch (err) {
+              toast.error('Failed to mark pending');
+            }
+          }}
+          className="p-2 rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-all text-sm font-semibold"
+          title="Mark as Pending"
+        >
+          Mark Pending
+        </button>
                   </div>
                 </div>
               ))}
