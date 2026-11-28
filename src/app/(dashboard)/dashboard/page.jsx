@@ -19,23 +19,35 @@ export default function DashboardPage() {
 
   const isColonizer = user?.role === 'colonizer';
 
-    useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const endpoint = isColonizer ? '/projects/my' : '/properties/my?limit=6';
-        const { data } = await api.get(endpoint);
+   useEffect(() => {
+  const fetchData = async () => {
+    try {
+      
+      const endpoint = isColonizer ? '/advertisements/my-ads' : '/properties/my?limit=6';
+      const { data } = await api.get(endpoint);
+      
+      if (data.success) {
         
-        if (data.success) {
-          setProperties(isColonizer ? data.data.projects : data.data);
-        }
-      } catch (err) {
-        console.error(err);
-      } finally {
-        setLoading(false);
+        const formattedData = isColonizer 
+          ? data.data.map(ad => ({
+              _id: ad._id,
+              title: ad.project?.title || 'Untitled',
+              photos: ad.project?.photos || [],
+              location: ad.location || ad.project?.location,
+              priceRange: ad.project?.priceRange || 'Not set',
+              status: ad.status, 
+            }))
+          : data.data;
+        setProperties(formattedData);
       }
-    };
-    fetchData();
-  }, [isColonizer]);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  };
+  fetchData();
+}, [isColonizer]);
 
   const handleDelete = async (propertyId, e) => {
     e.preventDefault();
