@@ -23,22 +23,18 @@ export default function DashboardPage() {
   const fetchData = async () => {
     try {
       
-      const endpoint = isColonizer ? '/advertisements/my-ads' : '/properties/my?limit=6';
-      const { data } = await api.get(endpoint);
+      const projectEndpoint = isColonizer ? '/projects/my' : '/properties/my?limit=6';
+      const { data: projectData } = await api.get(projectEndpoint);
       
-      if (data.success) {
+      if (projectData.success) {
+        setProperties(isColonizer ? projectData.data.projects : projectData.data);
+      }
+
+     
+      if (isColonizer) {
+        const { data: adData } = await api.get('/advertisements/my-ads');
         
-        const formattedData = isColonizer 
-          ? data.data.map(ad => ({
-              _id: ad._id,
-              title: ad.project?.title || 'Untitled',
-              photos: ad.project?.photos || [],
-              location: ad.location || ad.project?.location,
-              priceRange: ad.project?.priceRange || 'Not set',
-              status: ad.status, 
-            }))
-          : data.data;
-        setProperties(formattedData);
+        console.log("My Ads:", adData.data);
       }
     } catch (err) {
       console.error(err);
