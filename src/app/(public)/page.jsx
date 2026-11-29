@@ -30,54 +30,53 @@ const [homeAds, setHomeAds] = useState({
   upcomingProjects: [],
 });
   
-  // ✅ YE RAHO — sirf ek useEffect
+  
 useEffect(() => {
-  const fetchHomeAds = async () => {
-    try {
-      // ✅ localStorage se token aur user nikaalo (AuthStore ke hisaab se)
-      const token = localStorage.getItem('token');
-      const userStr = localStorage.getItem('user');
-      let finalPincode = '';
+    const fetchHomeAds = async () => {
+      try {
+        const token = localStorage.getItem('token');
+        const userStr = localStorage.getItem('user');
+        let finalPincode = '';
 
-      // ✅ Agar user logged in hai, toh hi pincode bhejo
-      if (token && userStr) {
-        try {
-          const user = JSON.parse(userStr);
-          finalPincode = user?.pincode || '';
-        } catch (e) {
-          console.error("User parse error", e);
+        if (token && userStr) {
+          try {
+            const user = JSON.parse(userStr);
+            finalPincode = user?.pincode || '';
+          } catch (e) {
+            console.error("User parse error", e);
+          }
         }
+
+        const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
+        if (data.success && data.data) {
+          const allUpcoming = data.data?.upcomingProjects || [];
+          const allHero = data.data?.heroBannerAds || [];
+
+          const finalHero = allHero.length > 0 
+            ? allHero 
+            : allUpcoming.filter(ad => 
+                ad.title?.toLowerCase().includes('mannu') || 
+                ad.title?.toLowerCase().includes('mkk')
+              );
+
+          const finalUpcoming = allUpcoming.filter(ad => 
+            ad.title?.toLowerCase().includes('luxmi')
+          );
+
+          setHomeAds({
+            heroBannerAds: finalHero,
+            sellAds: data.data?.sellAds || [],
+            rentAds: data.data?.rentAds || [],
+            upcomingProjects: finalUpcoming.length > 0 ? finalUpcoming : allUpcoming, 
+          });
+        }
+      } catch (error) {  
+        console.error("Error fetching home ads:", error);
       }
-
-                 const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
-      if (data.success && data.data) {
-        
-        const allUpcoming = data.data?.upcomingProjects || [];
-        const allHero = data.data?.heroBannerAds || [];
-
-        
-        const finalHero = allHero.length > 0 
-          ? allHero 
-          : allUpcoming.filter(ad => 
-              ad.title?.toLowerCase().includes('mannu') || 
-              ad.title?.toLowerCase().includes('mkk')
-            );
-
-       
-        const finalUpcoming = allUpcoming.filter(ad => 
-          ad.title?.toLowerCase().includes('luxmi')
-        );
-
-        setHomeAds({
-          heroBannerAds: finalHero,
-          sellAds: data.data?.sellAds || [],
-          rentAds: data.data?.rentAds || [],
-          upcomingProjects: finalUpcoming.length > 0 ? finalUpcoming : allUpcoming, 
-        });
-      }
-  };
-  fetchHomeAds();
-}, []);
+    };
+    
+    fetchHomeAds();
+  }, []);
 
   
   useEffect(() => {
@@ -294,7 +293,7 @@ useEffect(() => {
             </div>  
           </div>
         </div>
-		</div>
+		
       </section>
      
 	  
