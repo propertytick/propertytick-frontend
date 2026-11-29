@@ -24,6 +24,7 @@ export default function HomePage() {
   
   
 const [homeAds, setHomeAds] = useState({
+  heroBannerAds: [], 
   sellAds: [],
   rentAds: [],
   upcomingProjects: [],
@@ -51,6 +52,7 @@ useEffect(() => {
       const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
       if (data.success && data.data) {
         setHomeAds({
+			 heroBannerAds: data.data?.heroBannerAds || [], 
           sellAds: data.data?.sellAds || [],
           rentAds: data.data?.rentAds || [],
           upcomingProjects: data.data?.upcomingProjects || [],
@@ -65,12 +67,12 @@ useEffect(() => {
 
   
   useEffect(() => {
-  if (homeAds.upcomingProjects.length === 0) return;
+  if (homeAds.heroBannerAds.length === 0) return;
   const interval = setInterval(() => {
-    setCurrentAdIndex((prev) => (prev + 1) % homeAds.upcomingProjects.length);
+    setCurrentAdIndex((prev) => (prev + 1) % homeAds.heroBannerAds.length);
   }, 5000);
   return () => clearInterval(interval);
-}, [homeAds.upcomingProjects]);
+}, [homeAds.heroBannerAds]);
 
   
   
@@ -193,11 +195,10 @@ useEffect(() => {
               
                        {/* AD CAROUSEL */}
             <div className="relative w-full mt-2 lg:mt-0">
-              {homeAds.upcomingProjects.length > 0 ? (
-                <div className="relative rounded-2xl overflow-hidden shadow-2xl h-[300px] sm:h-[350px] md:h-[400px] lg:h-[450px]">
-                  
-                  {/* 1. Map Slides */}
-                  {homeAds.upcomingProjects.map((ad, i) => (
+             {homeAds.heroBannerAds?.length > 0 ? (
+  <div className="relative rounded-2xl overflow-hidden shadow-2xl h-[300px] sm:h-[350px] md:h-[400px] lg:h-[450px]">
+    {homeAds.heroBannerAds.map((ad, i) => (
+
                     <div
                       key={ad._id || i}
                       className={`absolute inset-0 transition-all duration-700 ease-in-out ${
@@ -234,14 +235,14 @@ useEffect(() => {
 
                   {/* 2. Prev/Next Buttons */}
                   <button
-                    onClick={() => setCurrentAdIndex((prev) => (prev - 1 + homeAds.upcomingProjects.length) % homeAds.upcomingProjects.length)}
+                    onClick={() => setCurrentAdIndex((prev) => (prev - 1 + homeAds.heroBannerAds.length) % homeAds.heroBannerAds.length)}
                     className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur flex items-center justify-center shadow-lg hover:scale-110 transition-all"
                   >
                     <ChevronLeft className="w-5 h-5 text-slate-700" />
                   </button>
 
                   <button
-                    onClick={() => setCurrentAdIndex((prev) => (prev + 1) % homeAds.upcomingProjects.length)}
+                    onClick={() => setCurrentAdIndex((prev) => (prev + 1) % homeAds.heroBannerAds.length)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/90 hover:bg-white backdrop-blur flex items-center justify-center shadow-lg hover:scale-110 transition-all"
                   >
                     <ChevronRight className="w-5 h-5 text-slate-700" />
@@ -249,7 +250,7 @@ useEffect(() => {
 
                   {/* 3. Dots */}
                   <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5">
-                    {homeAds.upcomingProjects.map((_, i) => (
+                    {homeAds.heroBannerAds.map((_, i) => (
                       <button
                         key={i}
                         onClick={() => setCurrentAdIndex(i)}
@@ -324,6 +325,39 @@ useEffect(() => {
             View All <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
+		{/* Upcoming Projects Grid */}
+<div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 mt-6">
+  {homeAds.upcomingProjects.length === 0 ? (
+    <p className="text-gray-500 col-span-4">No upcoming projects found.</p>
+  ) : (
+    homeAds.upcomingProjects.map((ad) => (
+      <Link
+        href={ad.project?._id ? `/project/${ad.project._id}` : '#'}
+        key={ad._id}
+        className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden hover:shadow-md transition-all"
+      >
+        <img
+          src={ad.image}
+          alt={ad.project?.title || 'Project'}
+          className="w-full h-40 object-cover"
+        />
+        <div className="p-3">
+          <h3 className="font-bold text-slate-900 truncate">
+            {ad.project?.title || 'Upcoming Project'}
+          </h3>
+          <p className="text-sm text-slate-500">
+            {ad.project?.location?.city}
+          </p>
+          {ad.discountText && (
+            <p className="text-xs font-bold text-green-600 mt-1">
+              {ad.discountText}
+            </p>
+          )}
+        </div>
+      </Link>
+    ))
+  )}
+</div>
 		</section>
 		{/* 1. SELL PROPERTY SECTION */}
 <section className="max-w-7xl mx-auto px-6 py-8">
