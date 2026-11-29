@@ -348,15 +348,18 @@ if (editForm.image) formData.append('image', editForm.image);
                   <div className="mt-4 flex gap-2">
                     <button 
   onClick={() => { 
-    setEditingAd(ad); 
-    setEditForm({ 
-      ratePerDay: ad.ratePerDay || '', 
-      discountPercent: ad.discountText ? ad.discountText.replace(/[^0-9]/g, '') : '', 
-      startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '', 
-      endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '', 
-      image: null 
-    }); 
-  }} 
+  setEditingAd(ad); 
+  setEditForm({ 
+    ratePerDay: ad.ratePerDay || '', 
+    
+    discountPercent: ad.discountText 
+      ? ad.discountText.replace('% OFF', '').replace('%', '').trim() 
+      : '', 
+    startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '', 
+    endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '', 
+    image: null 
+  }); 
+}}
   className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 transition-all"
 >
   Edit
