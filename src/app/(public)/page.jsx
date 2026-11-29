@@ -32,51 +32,60 @@ const [homeAds, setHomeAds] = useState({
   
   
 useEffect(() => {
-    const fetchHomeAds = async () => {
-      try {
-        const token = localStorage.getItem('token');
-        const userStr = localStorage.getItem('user');
-        let finalPincode = '';
+  const fetchHomeAds = async () => {
+    try {
+      const token = localStorage.getItem('token');
+      const userStr = localStorage.getItem('user');
+      let finalPincode = '';
 
-        if (token && userStr) {
-          try {
-            const user = JSON.parse(userStr);
-            finalPincode = user?.pincode || '';
-          } catch (e) {
-            console.error("User parse error", e);
-          }
+      if (token && userStr) {
+        try {
+          const user = JSON.parse(userStr);
+          finalPincode = user?.pincode || '';
+        } catch (e) {
+          console.error("User parse error", e);
         }
-
-        const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
-        if (data.success && data.data) {
-          const allUpcoming = data.data?.upcomingProjects || [];
-          const allHero = data.data?.heroBannerAds || [];
-
-          const finalHero = allHero.length > 0 
-            ? allHero 
-            : allUpcoming.filter(ad => 
-                ad.title?.toLowerCase().includes('mannu') || 
-                ad.title?.toLowerCase().includes('mkk')
-              );
-
-          const finalUpcoming = allUpcoming.filter(ad => 
-            ad.title?.toLowerCase().includes('luxmi')
-          );
-
-          setHomeAds({
-            heroBannerAds: finalHero,
-            sellAds: data.data?.sellAds || [],
-            rentAds: data.data?.rentAds || [],
-            upcomingProjects: finalUpcoming.length > 0 ? finalUpcoming : allUpcoming, 
-          });
-        }
-      } catch (error) {  
-        console.error("Error fetching home ads:", error);
       }
-    };
-    
-    fetchHomeAds();
-  }, []);
+
+      const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
+      if (data.success && data.data) {
+      
+        const combinedProjects = [
+          ...(data.data?.heroBannerAds || []),
+          ...(data.data?.upcomingProjects || [])
+        ];
+
+     
+        const uniqueProjects = Array.from(
+          new Map(combinedProjects.map(item => [item._id, item])).values()
+        );
+
+      
+        const luxmiProjects = uniqueProjects.filter(ad => {
+          const name = (ad.project?.title || ad.title || '').toLowerCase();
+          return name.includes('luxmi');
+        });
+
+        
+        const bannerProjects = uniqueProjects.filter(ad => {
+          const name = (ad.project?.title || ad.title || '').toLowerCase();
+          return !name.includes('luxmi');
+        });
+
+        setHomeAds({
+          heroBannerAds: bannerProjects,
+          sellAds: data.data?.sellAds || [],
+          rentAds: data.data?.rentAds || [],
+          upcomingProjects: luxmiProjects,
+        });
+      }
+    } catch (error) {
+      console.error("Error fetching home ads:", error);
+    }
+  };
+
+  fetchHomeAds();
+}, []);
 
   
   useEffect(() => {
