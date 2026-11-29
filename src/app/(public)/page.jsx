@@ -49,18 +49,32 @@ useEffect(() => {
         }
       }
 
-      const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
+                 const { data } = await api.get(`/advertisements/home-ads?pincode=${finalPincode}`);
       if (data.success && data.data) {
+        
+        const allUpcoming = data.data?.upcomingProjects || [];
+        const allHero = data.data?.heroBannerAds || [];
+
+        
+        const finalHero = allHero.length > 0 
+          ? allHero 
+          : allUpcoming.filter(ad => 
+              ad.title?.toLowerCase().includes('mannu') || 
+              ad.title?.toLowerCase().includes('mkk')
+            );
+
+       
+        const finalUpcoming = allUpcoming.filter(ad => 
+          ad.title?.toLowerCase().includes('luxmi')
+        );
+
         setHomeAds({
-			 heroBannerAds: data.data?.heroBannerAds || [], 
+          heroBannerAds: finalHero,
           sellAds: data.data?.sellAds || [],
           rentAds: data.data?.rentAds || [],
-          upcomingProjects: data.data?.upcomingProjects || [],
+          upcomingProjects: finalUpcoming.length > 0 ? finalUpcoming : allUpcoming, 
         });
       }
-    } catch (err) {
-      console.error('Failed to fetch home ads', err);
-    }
   };
   fetchHomeAds();
 }, []);
