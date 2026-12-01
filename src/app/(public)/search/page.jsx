@@ -179,12 +179,17 @@ function SearchContent() {
   
   // ✅ YE FUNCTION 100% SAHI HAI (Koi syntax error nahi)
   const handleExpressInterest = async () => {
-	   let finalOfferedPrice = null;
-  if (guestInfo.offeredPrice) {
-    const price = Number(guestInfo.offeredPrice);
-    const multiplier = guestInfo.offeredPriceUnit === 'Crore' ? 10000000 : 100000;
-    finalOfferedPrice = price * multiplier;
-  }
+    let finalOfferedPrice = null;
+    if (guestInfo.offeredPrice) {
+      const price = Number(guestInfo.offeredPrice);
+      const multiplier =
+        guestInfo.offeredPriceUnit === 'Crore'
+          ? 10000000
+          : guestInfo.offeredPriceUnit === 'Hazar'
+          ? 1000
+          : 100000;
+      finalOfferedPrice = price * multiplier;
+    }
     const token = localStorage.getItem('token');
     
     if (!token) {
@@ -218,7 +223,15 @@ function SearchContent() {
       await api.post(`/property/${selectedProperty._id}/interest`, payload);
       toast.success('✅ Property owner has been notified!');
       setShowInterestModal(false);
-      setGuestInfo({ name: '', email: '', phone: '', city: '', pinCode: '', offeredPrice: '' });
+      setGuestInfo({
+        name: '',
+        email: '',
+        phone: '',
+        city: '',
+        pinCode: '',
+        offeredPrice: '',
+        offeredPriceUnit: 'Lakh',
+      });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to express interest');
     } finally {
@@ -448,6 +461,10 @@ function SearchContent() {
                         e.preventDefault();
                         e.stopPropagation();
                         setSelectedProperty(p);
+                        setGuestInfo((prev) => ({
+                          ...prev,
+                          offeredPriceUnit: p.listingPurpose === 'rent' ? 'Hazar' : 'Lakh',
+                        }));
                         setShowInterestModal(true);
                       }}
                       className="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-4 rounded-lg transition-all flex items-center justify-center gap-2"
@@ -597,6 +614,7 @@ function SearchContent() {
     onChange={(e) => setGuestInfo({...guestInfo, offeredPriceUnit: e.target.value})}
     className="px-3 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent bg-white text-sm font-semibold"
   >
+    <option value="Hazar">Hazar</option>
     <option value="Lakh">Lakh</option>
     <option value="Crore">Crore</option>
   </select>
