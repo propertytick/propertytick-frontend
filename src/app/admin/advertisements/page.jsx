@@ -20,12 +20,13 @@ export default function AdminAds() {
   const [propertySearch, setPropertySearch] = useState('');
   const [editingAd, setEditingAd] = useState(null);
   const [editForm, setEditForm] = useState({ 
-  ratePerDay: '', 
-  discountPercent: '',  
-  startDate: '', 
-  endDate: '', 
-  image: null 
-});
+    adType: '',
+    ratePerDay: '', 
+    discountPercent: '',  
+    startDate: '', 
+    endDate: '', 
+    image: null 
+  });
   
 
   useEffect(() => {
@@ -167,6 +168,7 @@ export default function AdminAds() {
   const handleEditSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData();
+if (editForm.adType) formData.append('adType', editForm.adType);
 formData.append('ratePerDay', editForm.ratePerDay);
 formData.append('startDate', editForm.startDate);
 formData.append('endDate', editForm.endDate);
@@ -349,16 +351,18 @@ if (editForm.image) formData.append('image', editForm.image);
                     <button 
   onClick={() => { 
   setEditingAd(ad); 
+  const savedDiscount = ad.discountPercent ?? (ad.discountText 
+    ? ad.discountText.replace('% OFF', '').replace('%', '').trim() 
+    : '');
+
   setEditForm({ 
+    adType: ad.adType || 'sell_property',
     ratePerDay: ad.ratePerDay || '', 
-    
-    discountPercent: ad.discountText 
-      ? ad.discountText.replace('% OFF', '').replace('%', '').trim() 
-      : '', 
+    discountPercent: savedDiscount !== '' ? String(savedDiscount) : '', 
     startDate: ad.startDate ? new Date(ad.startDate).toISOString().split('T')[0] : '', 
     endDate: ad.endDate ? new Date(ad.endDate).toISOString().split('T')[0] : '', 
     image: null 
-  }); 
+  });
 }}
   className="bg-blue-600 text-white px-4 py-2 rounded-lg font-bold hover:bg-blue-700 transition-all"
 >
@@ -380,6 +384,19 @@ if (editForm.image) formData.append('image', editForm.image);
       <form onSubmit={handleEditSubmit} className="space-y-3">
         
         {/* Photo */}
+		{/* Ad Type / Category */}
+        <div>
+          <label className="block text-sm font-semibold mb-1">Ad Category</label>
+          <select
+            value={editForm.adType}
+            onChange={e => setEditForm({ ...editForm, adType: e.target.value })}
+            className="input-field bg-white"
+          >
+            <option value="upcoming_project">Real Estate Project / Upcoming Project</option>
+            <option value="sell_property">Sell Property</option>
+            <option value="rent_property">Rent Property</option>
+          </select>
+        </div>
         <div>
           <label className="block text-sm font-semibold mb-1">New Photo (optional)</label>
           <input type="file" accept="image/*" onChange={e => setEditForm({...editForm, image: e.target.files[0]})} className="input-field" />

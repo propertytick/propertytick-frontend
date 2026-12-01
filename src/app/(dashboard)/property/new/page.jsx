@@ -19,6 +19,16 @@ const TYPES = [
   { value: 'industrial', label: 'Industrial' },
 ];
 
+const INDIAN_STATES = [
+  "Andaman and Nicobar Islands", "Andhra Pradesh", "Arunachal Pradesh", "Assam",
+  "Bihar", "Chandigarh", "Chhattisgarh", "Dadra and Nagar Haveli and Daman and Diu",
+  "Delhi", "Goa", "Gujarat", "Haryana", "Himachal Pradesh", "Jammu and Kashmir",
+  "Jharkhand", "Karnataka", "Kerala", "Ladakh", "Lakshadweep", "Madhya Pradesh",
+  "Maharashtra", "Manipur", "Meghalaya", "Mizoram", "Nagaland", "Odisha",
+  "Puducherry", "Punjab", "Rajasthan", "Sikkim", "Tamil Nadu", "Telangana",
+  "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal"
+];
+
 export default function NewPropertyPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -309,9 +319,20 @@ export default function NewPropertyPage() {
             <div className="space-y-4">
               <div className="grid md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-semibold text-slate-700 mb-2">State</label>
-                  <input type="text" value={form.state} onChange={(e) => update('state', e.target.value)} placeholder="Uttar Pradesh" className="input-field" />
-                </div>
+  <label className="block text-sm font-semibold text-slate-700 mb-2">State</label>
+  <select
+    value={form.state}
+    onChange={(e) => update('state', e.target.value)}
+    className="input-field bg-white"
+  >
+    <option value="">Select State</option>
+    {INDIAN_STATES.map((state) => (
+      <option key={state} value={state}>
+        {state}
+      </option>
+    ))}
+  </select>
+</div>
                 <div>
                   <label className="block text-sm font-semibold text-slate-700 mb-2">District</label>
                   <input type="text" value={form.district} onChange={(e) => update('district', e.target.value)} placeholder="Lucknow" className="input-field" />

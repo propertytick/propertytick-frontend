@@ -72,10 +72,22 @@ useEffect(() => {
           return !name.includes('luxmi');
         });
 
+        const allPropertyAds = [
+          ...(data.data?.sellAds || []),
+          ...(data.data?.rentAds || []),
+        ];
+        const uniquePropertyAds = Array.from(
+          new Map(allPropertyAds.map((item) => [item._id, item])).values()
+        );
+
         setHomeAds({
           heroBannerAds: bannerProjects,
-          sellAds: data.data?.sellAds || [],
-          rentAds: data.data?.rentAds || [],
+          sellAds: uniquePropertyAds.filter(
+            (ad) => ad.property?.listingPurpose !== 'rent'
+          ),
+          rentAds: uniquePropertyAds.filter(
+            (ad) => ad.property?.listingPurpose === 'rent'
+          ),
           upcomingProjects: luxmiProjects,
         });
       }
@@ -371,11 +383,7 @@ useEffect(() => {
           <p className="text-sm text-slate-500">
             {ad.project?.location?.city}
           </p>
-          {ad.discountText && (
-            <p className="text-xs font-bold text-green-600 mt-1">
-              {ad.discountText}
-            </p>
-          )}
+          
         </div>
       </Link>
     ))
@@ -416,11 +424,7 @@ useEffect(() => {
               <p className="text-sm text-slate-500">
                 {ad.property?.location?.city}
               </p>
-              {ad.discountText && (
-                <p className="text-xs font-bold text-green-600 mt-1">
-                  {ad.discountText}
-                </p>
-              )}
+              
             </div>
           </Link>
         ) : null
@@ -464,11 +468,7 @@ useEffect(() => {
               <p className="text-sm text-slate-500">
                 {ad.property?.location?.city}
               </p>
-              {ad.discountText && (
-                <p className="text-xs font-bold text-green-600 mt-1">
-                  {ad.discountText}
-                </p>
-              )}
+              
             </div>
           </Link>
         ) : null
