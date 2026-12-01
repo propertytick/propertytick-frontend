@@ -124,8 +124,15 @@ useEffect(() => {
       return;
     }
     
-    if (activeTab) params.append('listingPurpose', activeTab);
+   if (activeTab) params.append('listingPurpose', activeTab);
     router.push(`/search?${params.toString()}`);
+  };
+
+  const formatLocation = (loc) => {
+    if (!loc) return '';
+    const cityOrDistrict = loc.city || loc.district || '';
+    const state = loc.state || '';
+    return [cityOrDistrict, state].filter(Boolean).join(', ');
   };
 
   
@@ -257,9 +264,9 @@ useEffect(() => {
       </p>
       <p className="text-xs text-slate-700 font-medium flex items-center gap-1 truncate">
         <MapPin className="w-3 h-3 flex-shrink-0 text-slate-500" /> 
-        {ad.project?.location?.landmark 
-          ? `${ad.project.location.landmark}, ${ad.project.location.city}` 
-          : ad.project?.location?.city || ad.property?.location?.city || 'Location'}
+        {ad.project?.location?.landmark
+          ? `${ad.project.location.landmark}, ${formatLocation(ad.project.location)}`
+          : formatLocation(ad.project?.location || ad.property?.location) || 'Location'}
       </p>
     </div>
   </div>
@@ -381,9 +388,8 @@ useEffect(() => {
             {ad.project?.title || 'Upcoming Project'}
           </h3>
           <p className="text-sm text-slate-500">
-            {ad.project?.location?.city}
+            {formatLocation(ad.project?.location)}
           </p>
-          
         </div>
       </Link>
     ))
@@ -422,7 +428,7 @@ useEffect(() => {
                 {ad.property?.title || 'Property'}
               </h3>
               <p className="text-sm text-slate-500">
-                {ad.property?.location?.city}
+                {formatLocation(ad.property?.location)}
               </p>
               
             </div>
@@ -462,11 +468,11 @@ useEffect(() => {
               className="w-full h-40 object-cover"
             />
             <div className="p-3">
-              <h3 className="font-bold text-slate-900 truncate">
+             <h3 className="font-bold text-slate-900 truncate">
                 {ad.property?.title || 'Property'}
               </h3>
               <p className="text-sm text-slate-500">
-                {ad.property?.location?.city}
+                {formatLocation(ad.property?.location)}
               </p>
               
             </div>
