@@ -81,7 +81,20 @@ export default function ProjectDetailPage() {
               {project.projectType && (
                 <div className="bg-slate-50 p-4 rounded-xl">
                   <p className="text-sm text-slate-500">Type</p>
-                  <p className="font-bold capitalize">{project.projectType}</p>
+                  <p className="font-bold capitalize">
+                    {{
+                      residential: 'Residential Colony / Plots',
+                      flat: 'Flats / Apartments',
+                      villa: 'Villas / Kothi',
+                      commercial: 'Commercial',
+                      market: 'Market / Shopping Complex',
+                      office: 'Office / IT Park',
+                      mixed: 'Mixed Use',
+                      industrial: 'Industrial Park',
+                      farmhouse: 'Farmhouse',
+                      agriculture: 'Agriculture',
+                    }[project.projectType] || project.projectType}
+                  </p>
                 </div>
               )}
             </div>
