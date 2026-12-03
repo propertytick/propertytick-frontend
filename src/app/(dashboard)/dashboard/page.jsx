@@ -367,21 +367,23 @@ export default function DashboardPage() {
                         <Trash2 className="w-4 h-4" />
                       )}
                     </button>
-					<button
-          onClick={async () => {
-            try {
-              await api.post('/advertisements/mark-pending', { projectId: p._id });
-              toast.success('Project marked as pending!');
-              window.location.reload(); 
-            } catch (err) {
-              toast.error('Failed to mark pending');
-            }
-          }}
-          className="p-2 rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-all text-sm font-semibold"
-          title="Mark as Pending"
-        >
-          Mark Pending
-        </button>
+					{isColonizer && (
+            <button
+              onClick={async () => {
+                try {
+                  await api.post('/advertisements/mark-pending', { projectId: p._id });
+                  toast.success('Project marked as pending!');
+                  window.location.reload(); 
+                } catch (err) {
+                  toast.error('Failed to mark pending');
+                }
+              }}
+              className="p-2 rounded-lg bg-yellow-50 text-yellow-600 hover:bg-yellow-100 transition-all text-sm font-semibold"
+              title="Mark as Pending"
+            >
+              Mark Pending
+            </button>
+          )}
                   </div>
                 </div>
               ))}
