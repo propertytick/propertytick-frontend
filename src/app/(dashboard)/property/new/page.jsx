@@ -288,16 +288,25 @@ export default function NewPropertyPage() {
             </div>
 
             <div className="mt-4">
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Price (₹) *</label>
-              <input
-                type="number"
-                value={form.price}
-                onChange={(e) => update('price', e.target.value)}
-                placeholder="500000"
-                className="input-field"
-                min={1}
-                required
-              />
+              <label className="block text-sm font-semibold text-slate-700 mb-2">
+                {form.listingPurpose === 'rent' ? 'Monthly Rent (₹) *' : 'Price (₹) *'}
+              </label>
+              <div className="relative">
+                <input
+                  type="number"
+                  value={form.price}
+                  onChange={(e) => update('price', e.target.value)}
+                  placeholder={form.listingPurpose === 'rent' ? '15000' : '500000'}
+                  className={`input-field ${form.listingPurpose === 'rent' ? 'pr-32' : ''}`}
+                  min={1}
+                  required
+                />
+                {form.listingPurpose === 'rent' && (
+                  <span className="absolute right-3 top-1/2 -translate-y-1/2 bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold px-2.5 py-1 rounded-md pointer-events-none">
+                    Monthly Rent
+                  </span>
+                )}
+              </div>
               <label className="flex items-center gap-2 mt-2 text-sm text-slate-700">
                 <input
                   type="checkbox"
@@ -305,7 +314,7 @@ export default function NewPropertyPage() {
                   onChange={(e) => update('isNegotiable', e.target.checked)}
                   className="w-4 h-4"
                 />
-                Price is negotiable
+                {form.listingPurpose === 'rent' ? 'Rent is negotiable' : 'Price is negotiable'}
               </label>
             </div>
           </div>
