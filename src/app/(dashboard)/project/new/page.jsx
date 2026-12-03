@@ -258,10 +258,16 @@ export default function NewProjectPage() {
                   onChange={(e) => update('projectType', e.target.value)}
                   className="input-field"
                 >
-                  <option value="residential">Residential</option>
-                  <option value="commercial">Commercial</option>
-                  <option value="mixed">Mixed</option>
-                  <option value="agriculture">Agriculture</option>
+                  <option value="residential">Residential Colony / Plots</option>
+                  <option value="flat">Flats / Apartments</option>
+                  <option value="villa">Villas / Kothi / Bungalow</option>
+                  <option value="commercial">Commercial Project</option>
+                  <option value="market">Market / Shopping Complex / Mall</option>
+                  <option value="office">Office Space / IT Park</option>
+                  <option value="mixed">Mixed Use (Residential + Commercial)</option>
+                  <option value="industrial">Industrial / Warehouse Park</option>
+                  <option value="farmhouse">Farmhouse Project</option>
+                  <option value="agriculture">Agriculture Land Project</option>
                 </select>
               </div>
 
