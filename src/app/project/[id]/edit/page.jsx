@@ -245,7 +245,18 @@ export default function EditProjectPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-semibold mb-1">Total Plots</label>
+                  <label className="block text-sm font-semibold mb-1">
+                    {{
+                      flat: 'Total Flats',
+                      villa: 'Total Villas',
+                      farmhouse: 'Total Farmhouses',
+                      market: 'Total Shops / Showrooms',
+                      commercial: 'Total Shops / Units',
+                      office: 'Total Offices',
+                      industrial: 'Total Industrial Plots / Sheds',
+                      mixed: 'Total Units (Plots / Flats / Shops)',
+                    }[formData.projectType] || 'Total Plots'}
+                  </label>
                   <input
                     type="number"
                     name="totalPlots"

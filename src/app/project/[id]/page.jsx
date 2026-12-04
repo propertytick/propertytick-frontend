@@ -68,7 +68,18 @@ export default function ProjectDetailPage() {
               )}
               {project.totalPlots && (
                 <div className="bg-slate-50 p-4 rounded-xl">
-                  <p className="text-sm text-slate-500">Total Plots</p>
+                  <p className="text-sm text-slate-500">
+                    {{
+                      flat: 'Total Flats',
+                      villa: 'Total Villas',
+                      farmhouse: 'Total Farmhouses',
+                      market: 'Total Shops / Showrooms',
+                      commercial: 'Total Shops / Units',
+                      office: 'Total Offices',
+                      industrial: 'Total Industrial Plots / Sheds',
+                      mixed: 'Total Units',
+                    }[project.projectType] || 'Total Plots'}
+                  </p>
                   <p className="font-bold">{project.totalPlots}</p>
                 </div>
               )}
