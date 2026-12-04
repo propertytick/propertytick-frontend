@@ -42,6 +42,9 @@ export default function PropertyDetailPage() {
 
   // ==================== WHATSAPP SHARE FUNCTION ====================
    // ==================== WHATSAPP SHARE FUNCTION (420+ COLORS + INSTANT CARD) ====================
+  
+
+  // ==================== WHATSAPP SHARE FUNCTION (420+ COLORS + COMPANY LOGO + NO PRICE) ====================
   const generateCardBlob = async (prop, dealer) => {
     const canvas = document.createElement('canvas');
     canvas.width = 1080;
@@ -78,49 +81,71 @@ export default function PropertyDetailPage() {
     };
 
     // 2. Top Branding Header
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
-    roundRect(44, 40, 992, 104, 24);
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    roundRect(44, 40, 992, 108, 24);
     ctx.fill();
 
-    // Logo Box
-    ctx.fillStyle = '#f97316';
-    roundRect(64, 56, 72, 72, 18);
-    ctx.fill();
+    // ✅ Left Side PropertyTick Company Logo
+    ctx.save();
     ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 40px Arial';
-    ctx.textAlign = 'center';
-    ctx.fillText('\u{1F3E0}', 100, 106);
+    roundRect(62, 54, 80, 80, 18);
+    ctx.fill();
+    ctx.clip();
 
-    // Brand Name
+    let logoLoaded = false;
+    for (const logoPath of ['/logo.png', '/images/logo.png', '/logo.jpg', '/favicon.ico']) {
+      try {
+        const logoImg = new Image();
+        await new Promise((resolve, reject) => {
+          logoImg.onload = resolve;
+          logoImg.onerror = reject;
+          logoImg.src = logoPath;
+        });
+        ctx.drawImage(logoImg, 66, 58, 72, 72);
+        logoLoaded = true;
+        break;
+      } catch {
+        // try next path
+      }
+    }
+    if (!logoLoaded) {
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '900 34px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('PT', 102, 106);
+    }
+    ctx.restore();
+
+    // Brand Name (Right of Company Logo)
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 38px Arial';
-    ctx.fillText('PropertyTick', 154, 96);
+    ctx.fillText('PropertyTick', 160, 96);
     ctx.fillStyle = '#fde68a';
     ctx.font = '600 19px Arial';
-    ctx.fillText("India's Trusted Real Estate Network", 154, 122);
+    ctx.fillText("India's Trusted Real Estate Network", 160, 124);
 
     // Website Pill
     ctx.fillStyle = '#ffffff';
-    roundRect(755, 64, 260, 56, 28);
+    roundRect(750, 66, 266, 56, 28);
     ctx.fill();
     ctx.fillStyle = '#0f172a';
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText('propertytick.com', 885, 100);
+    ctx.fillText('propertytick.com', 883, 102);
 
     // 3. Main White Card
     ctx.fillStyle = '#ffffff';
-    roundRect(44, 172, 992, 1100, 32);
+    roundRect(44, 174, 992, 1098, 32);
     ctx.fill();
 
-    // 4. Load & Draw First Property Photo
+    // 4. Load & Draw First Property Photo (Clean without Price)
     const photoUrl = prop.photos?.[0];
     ctx.save();
-    roundRect(44, 172, 992, 520, 32);
+    roundRect(44, 174, 992, 540, 32);
     ctx.clip();
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillRect(44, 172, 992, 520);
+    ctx.fillRect(44, 174, 992, 540);
 
     if (photoUrl) {
       try {
@@ -131,76 +156,52 @@ export default function PropertyDetailPage() {
           img.onerror = reject;
           img.src = photoUrl;
         });
-        const scale = Math.max(992 / img.width, 520 / img.height);
+        const scale = Math.max(992 / img.width, 540 / img.height);
         const w = img.width * scale;
         const h = img.height * scale;
-        ctx.drawImage(img, 44 + (992 - w) / 2, 172 + (520 - h) / 2, w, h);
-      } catch (e) {
+        ctx.drawImage(img, 44 + (992 - w) / 2, 174 + (540 - h) / 2, w, h);
+      } catch {
         ctx.fillStyle = '#cbd5e1';
-        ctx.fillRect(44, 172, 992, 520);
+        ctx.fillRect(44, 174, 992, 540);
       }
     }
-
-    // Dark Bottom Overlay on Photo for Price
-    const pGrad = ctx.createLinearGradient(0, 500, 0, 692);
-    pGrad.addColorStop(0, 'rgba(15,23,42,0)');
-    pGrad.addColorStop(1, 'rgba(15,23,42,0.92)');
-    ctx.fillStyle = pGrad;
-    ctx.fillRect(44, 500, 992, 192);
     ctx.restore();
 
     // Purpose Badge (FOR SALE / FOR RENT)
     const isRent = prop.listingPurpose === 'rent';
     ctx.fillStyle = isRent ? '#2563eb' : '#ea580c';
-    roundRect(72, 200, 210, 52, 14);
+    roundRect(72, 202, 210, 52, 14);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 24px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(isRent ? 'FOR RENT' : 'FOR SALE', 177, 234);
+    ctx.fillText(isRent ? 'FOR RENT' : 'FOR SALE', 177, 236);
 
     // Verified Badge
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-    roundRect(780, 200, 228, 52, 14);
+    roundRect(780, 202, 228, 52, 14);
     ctx.fill();
     ctx.fillStyle = '#34d399';
     ctx.font = 'bold 22px Arial';
-    ctx.fillText('\u2713 Verified', 894, 234);
-
-    // Price Text on Photo
-    ctx.textAlign = 'left';
-    ctx.fillStyle = '#fde047';
-    ctx.font = '900 50px Arial';
-    const priceStr = `\u20B9${formatPrice(prop.price?.amount)}${isRent ? ' / month' : ''}`;
-    ctx.fillText(priceStr, 76, 665);
-
-    if (prop.price?.isNegotiable) {
-      ctx.fillStyle = '#10b981';
-      roundRect(830, 622, 175, 44, 10);
-      ctx.fill();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 20px Arial';
-      ctx.textAlign = 'center';
-      ctx.fillText('Negotiable', 917, 651);
-    }
+    ctx.fillText('\u2713 Verified', 894, 236);
 
     // 5. Property Type Badge + Title
     ctx.textAlign = 'left';
     ctx.fillStyle = '#eff6ff';
-    roundRect(76, 722, 260, 48, 12);
+    roundRect(76, 742, 260, 48, 12);
     ctx.fill();
     ctx.fillStyle = '#1d4ed8';
     ctx.font = 'bold 24px Arial';
     const propTypeLabel = (prop.propertyType || 'Property').toUpperCase();
-    ctx.fillText(`\u{1F3F7}\uFE0F ${propTypeLabel}`, 94, 754);
+    ctx.fillText(`\u{1F3F7}\uFE0F ${propTypeLabel}`, 94, 774);
 
     ctx.fillStyle = '#0f172a';
     ctx.font = '900 38px Arial';
-    ctx.fillText((prop.title || 'Verified Property').slice(0, 42), 76, 822);
+    ctx.fillText((prop.title || 'Verified Property').slice(0, 42), 76, 840);
 
     // 6. Size & City Boxes
     ctx.fillStyle = '#f8fafc';
-    roundRect(76, 858, 450, 130, 18);
+    roundRect(76, 874, 450, 126, 18);
     ctx.fill();
     ctx.strokeStyle = '#e2e8f0';
     ctx.lineWidth = 2;
@@ -208,27 +209,27 @@ export default function PropertyDetailPage() {
 
     ctx.fillStyle = '#64748b';
     ctx.font = 'bold 20px Arial';
-    ctx.fillText('\u{1F4D0} PROPERTY SIZE', 100, 902);
+    ctx.fillText('\u{1F4D0} PROPERTY SIZE', 100, 916);
     ctx.fillStyle = '#0f172a';
     ctx.font = '900 30px Arial';
-    ctx.fillText(`${prop.area?.value || 0} ${prop.area?.unit || ''}`, 100, 954);
+    ctx.fillText(`${prop.area?.value || 0} ${prop.area?.unit || ''}`, 100, 968);
 
     ctx.fillStyle = '#f8fafc';
-    roundRect(554, 858, 450, 130, 18);
+    roundRect(554, 874, 450, 126, 18);
     ctx.fill();
     ctx.stroke();
 
     ctx.fillStyle = '#64748b';
     ctx.font = 'bold 20px Arial';
-    ctx.fillText('\u{1F3D9}\uFE0F CITY / LOCATION', 578, 902);
+    ctx.fillText('\u{1F3D9}\uFE0F CITY / LOCATION', 578, 916);
     ctx.fillStyle = '#0f172a';
     ctx.font = '900 28px Arial';
     const cityStr = [prop.location?.city, prop.location?.state].filter(Boolean).join(', ') || 'India';
-    ctx.fillText(cityStr.slice(0, 24), 578, 954);
+    ctx.fillText(cityStr.slice(0, 24), 578, 968);
 
     // 7. Dealer / User / Real Estate Footer Box
     ctx.fillStyle = '#0f172a';
-    roundRect(76, 1020, 928, 136, 22);
+    roundRect(76, 1030, 928, 136, 22);
     ctx.fill();
 
     const roleMap = {
@@ -242,26 +243,26 @@ export default function PropertyDetailPage() {
 
     ctx.fillStyle = '#fb923c';
     ctx.font = 'bold 20px Arial';
-    ctx.fillText(roleLabel, 106, 1066);
+    ctx.fillText(roleLabel, 106, 1076);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '900 32px Arial';
-    ctx.fillText(`\u{1F464} ${dealer?.fullName || 'Verified Partner'}`, 106, 1118);
+    ctx.fillText(`\u{1F464} ${dealer?.fullName || 'Verified Partner'}`, 106, 1128);
 
     // Phone Green Button
     ctx.fillStyle = '#16a34a';
-    roundRect(650, 1048, 326, 78, 16);
+    roundRect(650, 1058, 326, 78, 16);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 28px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText(`\u{1F4F1} +91 ${dealer?.phone || ''}`, 813, 1097);
+    ctx.fillText(`\u{1F4F1} +91 ${dealer?.phone || ''}`, 813, 1107);
 
     // Bottom Note inside card
     ctx.fillStyle = '#475569';
     ctx.font = 'bold 22px Arial';
     ctx.textAlign = 'center';
-    ctx.fillText('Click link in message to view all photos & full details on PropertyTick', 540, 1222);
+    ctx.fillText('Click link in message to view all photos, price & full details', 540, 1226);
 
     // Bottom Outside Text
     ctx.fillStyle = 'rgba(255,255,255,0.95)';
@@ -276,37 +277,38 @@ export default function PropertyDetailPage() {
 
     const owner = property.listedBy || property.owner;
     const dealerName = owner?.fullName || 'Verified Partner';
-    const dealerPhone = owner?.phone || '';
+    const cleanPhone = String(owner?.phone || '').replace(/\D/g, '').slice(-10);
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
     const cityText = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
 
-    // ✅ Unicode Emojis (Notepad++ ANSI encoding mein bhi kabhi kharab nahi honge)
     const E = {
       house: '\u{1F3E0}',
       tag: '\u{1F3F7}\uFE0F',
       ruler: '\u{1F4D0}',
       city: '\u{1F3D9}\uFE0F',
-      money: '\u{1F4B0}',
       user: '\u{1F464}',
       phone: '\u{1F4F1}',
       point: '\u{1F449}',
+      web: '\u{1F310}',
     };
 
+    // ✅ Clickable Links (Photo/Property Link, Direct WhatsApp Chat on Mobile Number, Website Link)
     const shareText = [
-      `${E.house} *PropertyTick.com*`,
+      `${E.house} *PropertyTick*`,
+      `${E.web} https://propertytick.com`,
       ``,
       `*${property.title}*`,
       `${E.tag} Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
       `${E.ruler} Size: *${property.area?.value} ${property.area?.unit}*`,
       `${E.city} City: *${cityText}*`,
-      `${E.money} Price: *Rs ${formatPrice(property.price?.amount)}${property.listingPurpose === 'rent' ? '/month' : ''}*`,
+      ``,
+      `${E.point} *View Photos & Full Details (Click Link):*`,
+      `${propertyUrl}`,
       ``,
       `${E.user} *${dealerName}*`,
-      `${E.phone} Mobile: +91 ${dealerPhone}`,
-      ``,
-      `${E.point} *Click link to view all photos & full details:*`,
-      `${propertyUrl}`,
-    ].join('\n');
+      `${E.phone} *Chat / Call (+91 ${cleanPhone}):*`,
+      cleanPhone ? `https://wa.me/91${cleanPhone}` : '',
+    ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
 
     try {
       toast.loading('Creating Property Card...', { id: 'card' });
@@ -315,10 +317,10 @@ export default function PropertyDetailPage() {
       if (blob) {
         const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
 
-    
+        // 1. Mobile & Windows Share par Photo Card + Clickable Links share hoga
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.clipboard.writeText(shareText).catch(() => {});
-          toast.success('Photo ready! Desktop par "Add a message" mein Ctrl+V dabakar link paste karein', { id: 'card', duration: 6000 });
+          toast.success('Photo ready! Desktop par "Add a message" mein Ctrl+V dabakar links paste karein', { id: 'card', duration: 6000 });
           await navigator.share({
             files: [file],
             title: property.title,
@@ -327,7 +329,7 @@ export default function PropertyDetailPage() {
           return;
         }
 
-      
+        // 2. Fallback Desktop Browser
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           toast.success('Card copied! WhatsApp mein Ctrl+V dabakar photo paste karein', { id: 'card', duration: 6000 });
