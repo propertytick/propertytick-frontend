@@ -275,6 +275,7 @@ export default function PropertyDetailPage() {
 
   // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
   // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
+  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
   const handleWhatsAppShare = () => {
     if (!property) return;
 
@@ -284,17 +285,17 @@ export default function PropertyDetailPage() {
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
     const cityText = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
 
-    // ✅ Pure ASCII numbers se Emojis (ANSI/UTF-8 kisi bhi encoding mein kabhi kharab nahi honge)
+    // ✅ Universal Emojis (Windows 10/11, Android, iOS & WhatsApp Web sab par 100% visible)
     const E = {
-      house: String.fromCodePoint(0x1F3E0),      // 🏠
-      check: String.fromCodePoint(0x2705),       // ✅
-      tag: String.fromCodePoint(0x1F3F7, 0xFE0F),// 🏷️
-      ruler: String.fromCodePoint(0x1F4D0),      // 📐
-      city: String.fromCodePoint(0x1F3D9, 0xFE0F),// 🏙️
-      user: String.fromCodePoint(0x1F464),       // 👤
-      phone: String.fromCodePoint(0x1F4F1),      // 📱
-      chat: String.fromCodePoint(0x1F4AC),       // 💬
-      point: String.fromCodePoint(0x1F446),      // 👆
+      house: String.fromCodePoint(0x1F3E0), // 🏠
+      check: String.fromCodePoint(0x2705),  // ✅
+      pin: String.fromCodePoint(0x1F4CC),   // 📌
+      ruler: String.fromCodePoint(0x1F4D0), // 📐
+      loc: String.fromCodePoint(0x1F4CD),   // 📍
+      user: String.fromCodePoint(0x1F464),  // 👤
+      phone: String.fromCodePoint(0x1F4DE), // 📞
+      chat: String.fromCodePoint(0x1F4AC),  // 💬
+      point: String.fromCodePoint(0x1F449), // 👉
     };
 
     const shareText = [
@@ -302,9 +303,9 @@ export default function PropertyDetailPage() {
       ``,
       `${E.house} *PropertyTick.com* ${E.check}`,
       `*${property.title}*`,
-      `${E.tag} Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
+      `${E.pin} Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
       `${E.ruler} Size: *${property.area?.value} ${property.area?.unit}*`,
-      `${E.city} City: *${cityText}*`,
+      `${E.loc} City: *${cityText}*`,
       ``,
       `${E.user} *${dealerName}*`,
       `${E.phone} Mobile: *+91 ${cleanPhone}*`,
@@ -313,7 +314,7 @@ export default function PropertyDetailPage() {
       `${E.point} *Click link above to view all photos & full details*`,
     ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
 
-    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
   if (loading) return <Loader fullScreen />;
