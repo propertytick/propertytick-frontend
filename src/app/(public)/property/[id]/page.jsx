@@ -273,7 +273,8 @@ export default function PropertyDetailPage() {
     return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   };
 
-  const handleWhatsAppShare = async () => {
+  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
+  const handleWhatsAppShare = () => {
     if (!property) return;
 
     const owner = property.listedBy || property.owner;
@@ -290,67 +291,25 @@ export default function PropertyDetailPage() {
       user: '\u{1F464}',
       phone: '\u{1F4F1}',
       point: '\u{1F449}',
-      web: '\u{1F310}',
+      check: '\u2705',
     };
 
-    // ✅ Clickable Links (Photo/Property Link, Direct WhatsApp Chat on Mobile Number, Website Link)
+    // URL ko upar/neeche rakhne se WhatsApp upar Badi Photo Preview + neeche poora message ek hi card mein dikhata hai
     const shareText = [
-      `${E.house} *PropertyTick*`,
-      `${E.web} https://propertytick.com`,
+      `${propertyUrl}`,
       ``,
+      `${E.house} *PropertyTick.com* ${E.check}`,
       `*${property.title}*`,
       `${E.tag} Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
       `${E.ruler} Size: *${property.area?.value} ${property.area?.unit}*`,
       `${E.city} City: *${cityText}*`,
       ``,
-      `${E.point} *View Photos & Full Details (Click Link):*`,
-      `${propertyUrl}`,
-      ``,
       `${E.user} *${dealerName}*`,
-      `${E.phone} *Chat / Call (+91 ${cleanPhone}):*`,
-      cleanPhone ? `https://wa.me/91${cleanPhone}` : '',
+      `${E.phone} Mobile: *+91 ${cleanPhone}*`,
+      cleanPhone ? `Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
+      ``,
+      `${E.point} *Click link above to view all photos & full details*`,
     ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
-
-    try {
-      toast.loading('Creating Property Card...', { id: 'card' });
-      const blob = await generateCardBlob(property, owner);
-
-      if (blob) {
-        const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
-
-        // 1. Mobile & Windows Share par Photo Card + Clickable Links share hoga
-       // 1. Mobile & Windows Share par Photo Card + Clickable Links share hoga
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.clipboard.writeText(shareText).catch(() => {});
-          toast.success('Photo ready! On Desktop, press Ctrl+V in "Add a message" to paste links.', { id: 'card', duration: 6000 });
-          await navigator.share({
-            files: [file],
-            title: property.title,
-            text: shareText,
-          });
-          return;
-        }
-
-        // 2. Fallback Desktop Browser
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          toast.success('Card copied! Press Ctrl+V in WhatsApp to paste the photo.', { id: 'card', duration: 6000 });
-        } catch {
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `PropertyTick-${property.title.replace(/\s+/g, '-')}.png`;
-          a.click();
-          URL.revokeObjectURL(url);
-          toast.success('Card downloaded! Attach the photo in WhatsApp.', { id: 'card', duration: 6000 });
-        }
-      } else {
-        toast.dismiss('card');
-      }
-    } catch (err) {
-      toast.dismiss('card');
-      console.error('Card error:', err);
-    }
 
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
   };
