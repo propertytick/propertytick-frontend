@@ -265,9 +265,10 @@ export default function PropertyDetailPage() {
     ctx.fillText('Click link in message to view all photos, price & full details', 540, 1226);
 
     // Bottom Outside Text
-    ctx.fillStyle = 'rgba(255,255,255,0.95)';
-    ctx.font = 'bold 24px Arial';
-    ctx.fillText('Verified & OTP-Secured Listing \u2022 PropertyTick.com', 540, 1316);
+    // Bottom Outside Text
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 30px Arial';
+    ctx.fillText('\u2713 Verified & OTP-Secured Listing \u2022 PropertyTick.com', 540, 1320);
 
     return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   };
@@ -318,9 +319,10 @@ export default function PropertyDetailPage() {
         const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
 
         // 1. Mobile & Windows Share par Photo Card + Clickable Links share hoga
+       // 1. Mobile & Windows Share par Photo Card + Clickable Links share hoga
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.clipboard.writeText(shareText).catch(() => {});
-          toast.success('Photo ready! Desktop par "Add a message" mein Ctrl+V dabakar links paste karein', { id: 'card', duration: 6000 });
+          toast.success('Photo ready! On Desktop, press Ctrl+V in "Add a message" to paste links.', { id: 'card', duration: 6000 });
           await navigator.share({
             files: [file],
             title: property.title,
@@ -332,7 +334,7 @@ export default function PropertyDetailPage() {
         // 2. Fallback Desktop Browser
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          toast.success('Card copied! WhatsApp mein Ctrl+V dabakar photo paste karein', { id: 'card', duration: 6000 });
+          toast.success('Card copied! Press Ctrl+V in WhatsApp to paste the photo.', { id: 'card', duration: 6000 });
         } catch {
           const url = URL.createObjectURL(blob);
           const a = document.createElement('a');
@@ -340,7 +342,7 @@ export default function PropertyDetailPage() {
           a.download = `PropertyTick-${property.title.replace(/\s+/g, '-')}.png`;
           a.click();
           URL.revokeObjectURL(url);
-          toast.success('Card downloaded! WhatsApp mein photo attach karein', { id: 'card', duration: 6000 });
+          toast.success('Card downloaded! Attach the photo in WhatsApp.', { id: 'card', duration: 6000 });
         }
       } else {
         toast.dismiss('card');
