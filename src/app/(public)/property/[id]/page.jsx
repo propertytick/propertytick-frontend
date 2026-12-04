@@ -16,6 +16,14 @@ export default function PropertyDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
 
   useEffect(() => {
+    
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (!token) {
+      toast('Please login to view full property details & photos');
+      router.replace(`/login?redirect=/property/${id}`);
+      return;
+    }
+
     const fetchProperty = async () => {
       try {
         const { data } = await api.get(`/properties/${id}`);
@@ -36,19 +44,50 @@ export default function PropertyDetailPage() {
     const handleWhatsAppShare = async () => {
     if (!property) return;
 
-    let cardUrl = '';
+    const owner = property.listedBy || property.owner;
+    const dealerName = owner?.fullName || 'Verified Partner';
+    const dealerPhone = owner?.phone || '';
+    const propertyUrl = `https://propertytick.com/property/${property._id}`;
+    const cityText = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
+
+    const shareText = [
+      `🏠 *PropertyTick.com*`,
+      ``,
+      `*${property.title}*`,
+      `🏷️ Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
+      `📐 Size: *${property.area?.value} ${property.area?.unit}*`,
+      `🏙️ City: *${cityText}*`,
+      `💰 Price: *₹${formatPrice(property.price?.amount)}${property.listingPurpose === 'rent' ? '/month' : ''}*`,
+      ``,
+      `👤 *${dealerName}*`,
+      `📱 Mobile: +91 ${dealerPhone}`,
+      ``,
+      `👉 *Click link to view all photos & full details:*`,
+      `${propertyUrl}`,
+    ].join('\n');
+
     try {
-      toast.loading('Generating card...', { id: 'card' });
-      
-      // 1. Pehle JSON response lo jisme image ka URL hoga
+      toast.loading('Creating Property Card...', { id: 'card' });
       const { data } = await api.get(`/properties/${property._id}/card`);
-      
-      if (data.success && data.data.fullUrl) {
-        cardUrl = data.data.fullUrl;
-        
-        // 2. Us URL se image download trigger karo
+      const cardUrl = data?.data?.fullUrl;
+
+      if (cardUrl) {
         const imgResponse = await fetch(cardUrl);
         const imgBlob = await imgResponse.blob();
+        const file = new File([imgBlob], `PropertyTick-${property._id}.jpg`, { type: 'image/jpeg' });
+
+       
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          toast.dismiss('card');
+          await navigator.share({
+            files: [file],
+            title: property.title,
+            text: shareText,
+          });
+          return;
+        }
+
+        
         const downloadUrl = window.URL.createObjectURL(imgBlob);
         const link = document.createElement('a');
         link.href = downloadUrl;
@@ -57,98 +96,16 @@ export default function PropertyDetailPage() {
         link.click();
         document.body.removeChild(link);
         window.URL.revokeObjectURL(downloadUrl);
-        
-        toast.success('Card downloaded! Opening WhatsApp...', { id: 'card' });
+        toast.success('Card downloaded! Attach image in WhatsApp', { id: 'card' });
+      } else {
+        toast.dismiss('card');
       }
     } catch (err) {
       toast.dismiss('card');
-      console.error('Card generation failed:', err);
-      toast.error('Card generation failed. Opening WhatsApp without card...');
+      console.error('Card error:', err);
     }
 
-    // 3. WhatsApp Text Message Banana
-    const owner = property.listedBy || property.owner;
-    const dealerName = owner?.fullName || 'Property Dealer';
-    const dealerPhone = owner?.phone || '';
-    
-    const propertyUrl = typeof window !== 'undefined' ? window.location.href : '';
-    const photoUrl = property.photos?.[0] || '';
-
-    const locationLine1 = property.location?.landmark || '';
-    const locationLine2 = [property.location?.city, property.location?.district].filter(Boolean).join(', ');
-    const pincode = property.location?.pincode || '';
-
-    const lines = [];
-    lines.push(`=================================`);
-    lines.push(`        🏠 PropertyTick`);
-    lines.push(`   Premium Property Listing`);
-    lines.push(`=================================`);
-    lines.push(``);
-    lines.push(`*${property.title}*`);
-    lines.push(``);
-    lines.push(`*📍 LOCATION*`);
-    lines.push(`-------------------------`);
-    if (locationLine1) lines.push(`${locationLine1}`);
-    if (locationLine2) lines.push(`${locationLine2}`);
-    if (pincode) lines.push(`Pincode: ${pincode}`);
-    lines.push(``);
-    lines.push(`*💰 PRICE*`);
-    lines.push(`-------------------------`);
-    lines.push(`Rs ${formatPrice(property.price?.amount)}`);
-    if (property.price?.isNegotiable) lines.push(`Negotiable: Yes`);
-    lines.push(``);
-    lines.push(`*📋 PROPERTY DETAILS*`);
-    lines.push(`-------------------------`);
-    lines.push(`Area: ${property.area?.value} ${property.area?.unit}`);
-    lines.push(`Type: ${property.propertyType ? property.propertyType.charAt(0).toUpperCase() + property.propertyType.slice(1) : ''}`);
-    lines.push(`Status: ${property.status ? property.status.charAt(0).toUpperCase() + property.status.slice(1) : ''}`);
-    lines.push(``);
-    lines.push(`*👤 PROPERTY DEALER*`);
-    lines.push(`-------------------------`);
-    lines.push(`Name: ${dealerName}`);
-    lines.push(`Mobile: +91 ${dealerPhone}`);
-    lines.push(``);
-    
-    if (cardUrl) {
-      lines.push(`*📸 PROPERTY CARD*`);
-      lines.push(`-------------------------`);
-      lines.push(`${cardUrl}`);
-      lines.push(`(Image already downloaded to your device)`);
-      lines.push(``);
-    } else if (photoUrl) {
-      lines.push(`*📸 PROPERTY PHOTO*`);
-      lines.push(`-------------------------`);
-      lines.push(`${photoUrl}`);
-      lines.push(``);
-    }
-
-    lines.push(`*🔗 FULL DETAILS*`);
-    lines.push(`-------------------------`);
-    lines.push(`${propertyUrl}`);
-    lines.push(``);
-    lines.push(`=================================`);
-    lines.push(`Listed on *PropertyTick*`);
-    lines.push(`Verified & OTP-Secured`);
-    lines.push(`India's Trusted Platform`);
-    lines.push(`=================================`);
-
-    const message = lines.join('\n');
-
-    // 4. WhatsApp Open Karo
-    // WhatsApp Desktop app open karne ke liye
-const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(message)}`;
-const whatsappWebUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-
-// Pehle Desktop app try karo
-window.location.href = whatsappUrl;
-
-// 2 second baad check karo ki app khula ya nahi, agar nahi toh Web par redirect
-setTimeout(() => {
-  // Agar user ne app install nahi kiya hai, toh Web par jaayega
-  if (document.hidden === false) {
-    window.location.href = whatsappWebUrl;
-  }
-}, 2000);
+    window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank');
   };
 
   if (loading) return <Loader fullScreen />;
