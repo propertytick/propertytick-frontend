@@ -274,6 +274,7 @@ export default function PropertyDetailPage() {
   };
 
   // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
+  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
   const handleWhatsAppShare = () => {
     if (!property) return;
 
@@ -283,18 +284,19 @@ export default function PropertyDetailPage() {
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
     const cityText = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
 
+    // ✅ Pure ASCII numbers se Emojis (ANSI/UTF-8 kisi bhi encoding mein kabhi kharab nahi honge)
     const E = {
-      house: '\u{1F3E0}',
-      tag: '\u{1F3F7}\uFE0F',
-      ruler: '\u{1F4D0}',
-      city: '\u{1F3D9}\uFE0F',
-      user: '\u{1F464}',
-      phone: '\u{1F4F1}',
-      point: '\u{1F449}',
-      check: '\u2705',
+      house: String.fromCodePoint(0x1F3E0),      // 🏠
+      check: String.fromCodePoint(0x2705),       // ✅
+      tag: String.fromCodePoint(0x1F3F7, 0xFE0F),// 🏷️
+      ruler: String.fromCodePoint(0x1F4D0),      // 📐
+      city: String.fromCodePoint(0x1F3D9, 0xFE0F),// 🏙️
+      user: String.fromCodePoint(0x1F464),       // 👤
+      phone: String.fromCodePoint(0x1F4F1),      // 📱
+      chat: String.fromCodePoint(0x1F4AC),       // 💬
+      point: String.fromCodePoint(0x1F446),      // 👆
     };
 
-    // URL ko upar/neeche rakhne se WhatsApp upar Badi Photo Preview + neeche poora message ek hi card mein dikhata hai
     const shareText = [
       `${propertyUrl}`,
       ``,
@@ -306,7 +308,7 @@ export default function PropertyDetailPage() {
       ``,
       `${E.user} *${dealerName}*`,
       `${E.phone} Mobile: *+91 ${cleanPhone}*`,
-      cleanPhone ? `Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
+      cleanPhone ? `${E.chat} Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
       ``,
       `${E.point} *Click link above to view all photos & full details*`,
     ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
