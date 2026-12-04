@@ -13,9 +13,6 @@ export default function UpcomingProjectAdPage() {
   const [projects, setProjects] = useState([]);
   const [form, setForm] = useState({
     projectId: '',
-    city: '',
-    state: '',
-    landmark: '',
     pincodes: [''],
   });
 
@@ -58,18 +55,18 @@ export default function UpcomingProjectAdPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.projectId) return toast.error('Please select a project');
-    if (!form.city.trim()) return toast.error('City is required');
-    if (!form.state.trim()) return toast.error('State is required');
 
     const validPincodes = form.pincodes.filter((p) => p.length === 6);
     if (validPincodes.length === 0) return toast.error('Please add at least one valid 6-digit pincode');
+
+    const selectedProject = projects.find((p) => p._id === form.projectId);
 
     setLoading(true);
     try {
       const payload = {
         projectId: form.projectId,
         pincodes: validPincodes,
-        location: { city: form.city, state: form.state, landmark: form.landmark },
+        location: selectedProject?.location || {},
       };
       const { data } = await api.post('/advertisements/upcoming-project', payload);
       if (data.success) {
@@ -108,24 +105,7 @@ export default function UpcomingProjectAdPage() {
             </select>
           </div>
 
-          {/* Location */}
-          <div>
-            <h2 className="text-lg font-bold text-slate-900 mb-4 pb-2 border-b border-slate-100">📍 Location</h2>
-            <div className="grid md:grid-cols-2 gap-4 mb-4">
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">City *</label>
-                <input type="text" value={form.city} onChange={(e) => update('city', e.target.value)} placeholder="e.g. Jaipur" className="input-field" required />
-              </div>
-              <div>
-                <label className="block text-sm font-semibold text-slate-700 mb-2">State *</label>
-                <input type="text" value={form.state} onChange={(e) => update('state', e.target.value)} placeholder="e.g. Rajasthan" className="input-field" required />
-              </div>
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-2">Landmark</label>
-              <input type="text" value={form.landmark} onChange={(e) => update('landmark', e.target.value)} placeholder="Near Bus Stand" className="input-field" />
-            </div>
-          </div>
+          
 
           {/* Pin Codes */}
           <div>
