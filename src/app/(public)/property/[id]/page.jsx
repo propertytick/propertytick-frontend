@@ -315,9 +315,10 @@ export default function PropertyDetailPage() {
       if (blob) {
         const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
 
-        // 1. Mobile par seedha Photo Card + Text WhatsApp mein share hoga
+    
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          toast.dismiss('card');
+          await navigator.clipboard.writeText(shareText).catch(() => {});
+          toast.success('Photo ready! Desktop par "Add a message" mein Ctrl+V dabakar link paste karein', { id: 'card', duration: 6000 });
           await navigator.share({
             files: [file],
             title: property.title,
@@ -326,7 +327,7 @@ export default function PropertyDetailPage() {
           return;
         }
 
-        // 2. Desktop par Photo Card Clipboard par COPY hoga (taaki WhatsApp Web mein bas Ctrl+V dabate hi photo paste ho jaye) + Download bhi hoga
+      
         try {
           await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
           toast.success('Card copied! WhatsApp mein Ctrl+V dabakar photo paste karein', { id: 'card', duration: 6000 });
