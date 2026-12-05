@@ -266,14 +266,39 @@ export default function PropertyDetailPage() {
   };
 
   // ==================== DIRECT IMAGE + CAPTION SHARE (NO DOWNLOAD) ====================
-  // ==================== WHATSAPP SHARE (PORTRAIT POSTER + CAPTION BELOW) ====================
+ 
+ // ==================== WHATSAPP SHARE (ALL PROJECT/DEALER NUMBERS + PORTRAIT POSTER) ====================
   const handleWhatsAppShare = async () => {
     if (!property) return;
 
-    const owner = property.listedBy || property.owner;
+    const owner = property.listedBy || property.owner || {};
     const dealerName = owner?.fullName || 'Verified Partner';
-    const cleanPhone = String(owner?.phone || '').replace(/\D/g, '').slice(-10);
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
+
+    // Collect ALL unique 10-digit mobile numbers from owner/dealer & property/project fields
+    const rawPhones = [
+      owner?.phone,
+      owner?.alternatePhone,
+      owner?.secondaryPhone,
+      owner?.whatsappNumber,
+      property?.contactPhone,
+      property?.alternatePhone,
+      ...(Array.isArray(owner?.phones) ? owner.phones : []),
+      ...(Array.isArray(property?.contactNumbers) ? property.contactNumbers : []),
+      ...(Array.isArray(property?.salesTeam) ? property.salesTeam.map((m) => m?.phone) : []),
+    ];
+
+    const allPhones = [
+      ...new Set(
+        rawPhones
+          .filter(Boolean)
+          .map((p) => String(p).replace(/\D/g, '').slice(-10))
+          .filter((p) => p.length === 10)
+      ),
+    ];
+
+    const primaryPhone = allPhones[0] || '';
+    const formattedPhones = allPhones.map((p) => `+91 ${p}`).join(' / ');
 
     const roleMap = {
       broker: 'Property Dealer',
@@ -288,54 +313,56 @@ export default function PropertyDetailPage() {
     };
     const roleLabel = roleMap[owner?.role] || 'Verified Partner';
 
+    const purposeLabel = property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale';
+    const propTypeLabel = property.propertyType
+      ? property.propertyType.charAt(0).toUpperCase() + property.propertyType.slice(1)
+      : 'Property';
+    const sizeText = property.area?.value ? `${property.area.value} ${property.area.unit || ''}`.trim() : '';
+    const locationText = [
+      property.location?.landmark,
+      property.location?.city,
+      property.location?.state,
+    ].filter(Boolean).join(', ');
+
+    const E = {
+      house: String.fromCodePoint(0x1F3E0), // 🏠
+      ruler: String.fromCodePoint(0x1F4D0), // 📐
+      pin: String.fromCodePoint(0x1F4CD),   // 📍
+      link: String.fromCodePoint(0x1F517),  // 🔗
+      user: String.fromCodePoint(0x1F464),  // 👤
+      phone: String.fromCodePoint(0x1F4DE), // 📞
+      chat: String.fromCodePoint(0x1F4AC),  // 💬
+      lock: String.fromCodePoint(0x1F512),  // 🔒
+    };
+
     const message = [
-      `${propertyUrl}`,
+      `${E.house} *${property.title}* (${propTypeLabel} • ${purposeLabel})`,
+      sizeText ? `${E.ruler} Size: *${sizeText}*` : '',
+      locationText ? `${E.pin} Location: *${locationText}*` : '',
+      `${E.link} ${propertyUrl}`,
       ``,
-      `👤 *${dealerName}* (${roleLabel})`,
-      cleanPhone ? `📞 Mobile: *+91 ${cleanPhone}*` : '',
-      cleanPhone ? `💬 Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
+      `${E.user} *${dealerName}* (${roleLabel})`,
+      formattedPhones ? `${E.phone} Mobile: *${formattedPhones}*` : '',
+      primaryPhone ? `${E.chat} Chat on WhatsApp: https://wa.me/91${primaryPhone}` : '',
       ``,
-      `🔒 *Secure & OTP Verify Property Website • PropertyTick.com*`,
+      `${E.lock} *Secure & OTP Verify Property Website • PropertyTick.com*`,
     ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
-    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isMobile = /Android|iPhone|iPad|iPod|wv|WebView/i.test(navigator.userAgent);
 
-    try {
-      const posterFile = await generateCardFile(property, owner);
-
-      // 1. Mobile (Android / iPhone): Direct 1-Bubble Image + Caption Share
-      if (isMobile && navigator.canShare && navigator.canShare({ files: [posterFile] })) {
-        await navigator.share({
-          files: [posterFile],
-          text: message,
-        });
-        return;
+    if (isMobile) {
+      try {
+        const posterFile = await generateCardFile(property, owner);
+        if (navigator.canShare && navigator.canShare({ files: [posterFile] })) {
+          await navigator.share({
+            files: [posterFile],
+            text: message,
+          });
+          return;
+        }
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
       }
-
-      // 2. Desktop (Windows/Mac): Copy Portrait Poster Image to Clipboard + Open WhatsApp with Caption
-      if (navigator.clipboard && window.ClipboardItem) {
-        const pngBlob = await new Promise((resolve) => {
-          const img = new Image();
-          img.onload = () => {
-            const c = document.createElement('canvas');
-            c.width = 1080;
-            c.height = 1350;
-            c.getContext('2d').drawImage(img, 0, 0);
-            c.toBlob(resolve, 'image/png');
-          };
-          img.src = URL.createObjectURL(posterFile);
-        });
-
-        await navigator.clipboard.write([
-          new ClipboardItem({ 'image/png': pngBlob }),
-        ]);
-
-        toast.success('Poster copied! WhatsApp mein sirf Ctrl+V dabakar Send karein');
-        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
-        return;
-      }
-    } catch (err) {
-      if (err?.name === 'AbortError') return;
     }
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
