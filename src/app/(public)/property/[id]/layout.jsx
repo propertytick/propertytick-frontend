@@ -43,6 +43,25 @@ export async function generateMetadata({ params }) {
     };
     const roleLabel = roleMap[owner.role] || 'VERIFIED PARTNER';
 
+    // 420+ Dynamic Dark Rich Background Colors (Different on every request / property)
+    const idSeed = parseInt(String(id).slice(-6), 16) || 0;
+    const randomSeed = Math.floor(Math.random() * 420);
+    const hue = (idSeed + randomSeed) % 360;
+    const sat = 65 + (randomSeed % 25); // 65% - 89%
+    const light = 16 + (randomSeed % 10); // 16% - 25% (Rich dark tone so white/gold text pops)
+
+    const hslToHex = (h, s, l) => {
+      l /= 100;
+      const a = (s * Math.min(l, 1 - l)) / 100;
+      const f = (n) => {
+        const k = (n + h / 30) % 12;
+        const color = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * color).toString(16).padStart(2, '0');
+      };
+      return `${f(0)}${f(8)}${f(4)}`;
+    };
+    const bgHex = hslToHex(hue, sat, light);
+
     let ogImage = property.photos?.[0] || `${siteUrl}/logo.png`;
 
     // Build 1080x1350 Portrait Branded Poster Card via Cloudinary (Loads in 0.2s)
@@ -57,12 +76,12 @@ export async function generateMetadata({ params }) {
       const transforms = [
         // 1. Property Photo cropped nicely for top half (1080x760)
         'w_1080,h_760,c_fill,g_auto',
-        // 2. Extend canvas to 1080x1350 Portrait with Royal Blue / Dark Navy frame
-        'c_pad,w_1080,h_1350,g_north,y_130,b_rgb:0f172a',
+        // 2. Extend canvas to 1080x1350 Portrait with 420+ Dynamic Rich Background Color
+        `c_pad,w_1080,h_1350,g_north,y_130,b_rgb:${bgHex}`,
         // 3. Top Header Branding
         `l_text:Arial_44_bold:${tBrand},co_white,g_north_west,x_48,y_38`,
         `l_text:Arial_24_bold:${tTag},co_rgb:fde68a,g_north_east,x_48,y_52`,
-        // 4. White Card Info Section below photo (y=915 to 1275)
+        // 4. Card Info Section below photo
         `l_text:Arial_38_bold:${tTitle},co_white,g_north_west,x_48,y_925`,
         `l_text:Arial_30_bold:${tMeta},co_rgb:93c5fd,g_north_west,x_48,y_995`,
         // 5. Dealer & Phone Highlight Bar
