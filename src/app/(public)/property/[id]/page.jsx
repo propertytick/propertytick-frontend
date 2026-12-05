@@ -266,6 +266,7 @@ export default function PropertyDetailPage() {
   };
 
   // ==================== DIRECT IMAGE + CAPTION SHARE (NO DOWNLOAD) ====================
+  // ==================== WHATSAPP SHARE (PORTRAIT POSTER + CAPTION BELOW) ====================
   const handleWhatsAppShare = async () => {
     if (!property) return;
 
@@ -297,20 +298,46 @@ export default function PropertyDetailPage() {
       `🔒 *Secure & OTP Verify Property Website • PropertyTick.com*`,
     ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
+    const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
     try {
       const posterFile = await generateCardFile(property, owner);
-      if (navigator.canShare && navigator.canShare({ files: [posterFile] })) {
+
+      // 1. Mobile (Android / iPhone): Direct 1-Bubble Image + Caption Share
+      if (isMobile && navigator.canShare && navigator.canShare({ files: [posterFile] })) {
         await navigator.share({
           files: [posterFile],
           text: message,
         });
         return;
       }
+
+      // 2. Desktop (Windows/Mac): Copy Portrait Poster Image to Clipboard + Open WhatsApp with Caption
+      if (navigator.clipboard && window.ClipboardItem) {
+        const pngBlob = await new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = 1080;
+            c.height = 1350;
+            c.getContext('2d').drawImage(img, 0, 0);
+            c.toBlob(resolve, 'image/png');
+          };
+          img.src = URL.createObjectURL(posterFile);
+        });
+
+        await navigator.clipboard.write([
+          new ClipboardItem({ 'image/png': pngBlob }),
+        ]);
+
+        toast.success('Poster copied! WhatsApp mein sirf Ctrl+V dabakar Send karein');
+        window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
+        return;
+      }
     } catch (err) {
       if (err?.name === 'AbortError') return;
     }
 
-    // Fallback for browsers that do not support direct file share
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
 
