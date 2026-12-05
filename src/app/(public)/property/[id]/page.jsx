@@ -41,6 +41,7 @@ export default function PropertyDetailPage() {
   }, [id, router]);
 
   // ==================== WHATSAPP SHARE (1-CLICK NEWS LINK CARD) ====================
+  
   const handleWhatsAppShare = () => {
     if (!property) return;
 
@@ -65,6 +66,7 @@ export default function PropertyDetailPage() {
     const E = {
       user: String.fromCodePoint(0x1F464),  // 👤
       phone: String.fromCodePoint(0x1F4DE), // 📞
+      chat: String.fromCodePoint(0x1F4AC),  // 💬
       lock: String.fromCodePoint(0x1F512),  // 🔒
     };
 
@@ -73,8 +75,9 @@ export default function PropertyDetailPage() {
       ``,
       `${E.user} *${dealerName}* (${roleLabel})`,
       cleanPhone ? `${E.phone} Mobile: *+91 ${cleanPhone}*` : '',
+      cleanPhone ? `${E.chat} Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
       ``,
-      `${E.lock} *Secure & OTP Verified • PropertyTick.com*`,
+      `${E.lock} *Secure & OTP Verify Property Website • PropertyTick.com*`,
     ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
