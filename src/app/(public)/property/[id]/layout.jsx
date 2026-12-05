@@ -1,7 +1,7 @@
 export async function generateMetadata({ params }) {
   const { id } = await params;
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'https://propertytick-backend.onrender.com/api/v1';
-  const ogImageUrl = `${apiUrl}/properties/${id}/og-card.png`;
+  const siteUrl = 'https://propertytick.com';
 
   try {
     const res = await fetch(`${apiUrl}/properties/${id}`, { cache: 'no-store' });
@@ -10,16 +10,35 @@ export async function generateMetadata({ params }) {
 
     if (!property) {
       return {
-        title: 'PropertyTick | Verified Property',
-        openGraph: {
-          images: [{ url: ogImageUrl, width: 1080, height: 1350, type: 'image/png' }],
-        },
+        title: 'Verified Property | PropertyTick.com',
+        description: 'Secure & OTP Verified • PropertyTick.com',
       };
     }
 
     const owner = property.listedBy || property.owner || {};
-    const dealerName = owner.fullName || 'Verified Partner';
+    const dealerName = (owner.fullName || 'Verified Partner').replace(/[^a-zA-Z0-9 .\-]/g, '').trim() || 'Verified Partner';
     const cleanPhone = String(owner.phone || '').replace(/\D/g, '').slice(-10);
+    const city = [property.location?.city, property.location?.state]
+      .filter(Boolean)
+      .join(', ')
+      .replace(/[^a-zA-Z0-9 ,.\-]/g, '')
+      .trim() || 'India';
+    const size = `${property.area?.value || 0} ${property.area?.unit || ''}`.replace(/[^a-zA-Z0-9 .]/g, '').trim();
+    const purpose = property.listingPurpose === 'rent' ? 'FOR RENT' : 'FOR SALE';
+    const propType = (property.propertyType || 'Property').toUpperCase().replace(/[^A-Z0-9 ]/g, '');
+
+    let ogImage = property.photos?.[0] || `${siteUrl}/logo.png`;
+
+    if (ogImage.includes('res.cloudinary.com') && ogImage.includes('/upload/')) {
+      const topText = encodeURIComponent(`PropertyTick.com  |  ${purpose}  |  Verified`);
+      const bottomText = encodeURIComponent(`${propType} - ${size} - ${city}  |  ${dealerName}${cleanPhone ? ` (+91 ${cleanPhone})` : ''}`);
+
+      ogImage = ogImage.replace(
+        '/upload/',
+        `/upload/w_1080,h_1080,c_fill,g_auto/e_gradient_fade,y_-0.35,b_rgb:0f172a/e_gradient_fade,y_0.42,b_rgb:0f172a/l_text:Arial_32_bold:${topText},co_white,g_north,y_28/l_text:Arial_26_bold:${bottomText},co_rgb:fde68a,g_south,y_28/f_jpg,q_85/`
+      );
+    }
+
     const title = `${property.title} | PropertyTick.com`;
     const description = `👤 ${dealerName}${cleanPhone ? ` • 📞 +91 ${cleanPhone}` : ''} • 🔒 Secure & OTP Verified • PropertyTick.com`;
 
@@ -29,16 +48,16 @@ export async function generateMetadata({ params }) {
       openGraph: {
         title,
         description,
-        url: `https://propertytick.com/property/${id}`,
+        url: `${siteUrl}/property/${id}`,
         siteName: 'PropertyTick.com',
         type: 'website',
         images: [
           {
-            url: ogImageUrl,
-            secureUrl: ogImageUrl,
+            url: ogImage,
+            secureUrl: ogImage,
             width: 1080,
-            height: 1350,
-            type: 'image/png',
+            height: 1080,
+            type: 'image/jpeg',
             alt: property.title,
           },
         ],
@@ -47,15 +66,13 @@ export async function generateMetadata({ params }) {
         card: 'summary_large_image',
         title,
         description,
-        images: [ogImageUrl],
+        images: [ogImage],
       },
     };
   } catch {
     return {
-      title: 'PropertyTick | Verified Property',
-      openGraph: {
-        images: [{ url: ogImageUrl, width: 1080, height: 1350, type: 'image/png' }],
-      },
+      title: 'Verified Property | PropertyTick.com',
+      description: '🔒 Secure & OTP Verified • PropertyTick.com',
     };
   }
 }
