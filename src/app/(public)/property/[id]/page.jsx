@@ -274,8 +274,8 @@ export default function PropertyDetailPage() {
   };
 
  
-  // ==================== WHATSAPP SHARE FUNCTION (PORTRAIT POSTER + CLEAN CAPTION) ====================
-  const handleWhatsAppShare = async () => {
+  // ==================== WHATSAPP SHARE (1-CLICK NEWS LINK CARD) ====================
+  const handleWhatsAppShare = () => {
     if (!property) return;
 
     const owner = property.listedBy || property.owner;
@@ -296,7 +296,6 @@ export default function PropertyDetailPage() {
     };
     const roleLabel = roleMap[owner?.role] || 'Verified Partner';
 
-   
     const E = {
       user: String.fromCodePoint(0x1F464),  // 👤
       phone: String.fromCodePoint(0x1F4DE), // 📞
@@ -304,7 +303,7 @@ export default function PropertyDetailPage() {
       lock: String.fromCodePoint(0x1F512),  // 🔒
     };
 
-    const captionText = [
+    const message = [
       `${propertyUrl}`,
       ``,
       `${E.user} *${dealerName}* (${roleLabel})`,
@@ -314,38 +313,7 @@ export default function PropertyDetailPage() {
       `${E.lock} *Secure & OTP Verified • PropertyTick.com*`,
     ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
-    try {
-      const toastId = toast.loading('Preparing property card...');
-      const blob = await generateCardBlob(property, owner);
-      toast.dismiss(toastId);
-
-      if (blob) {
-        const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
-
-        
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            text: captionText,
-          });
-          return;
-        }
-
-        
-        const downloadUrl = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = downloadUrl;
-        a.download = `PropertyTick-${property._id}.png`;
-        a.click();
-        URL.revokeObjectURL(downloadUrl);
-        toast.success('Poster downloaded! Attach it in WhatsApp.');
-      }
-    } catch (err) {
-      toast.dismiss();
-      if (err?.name === 'AbortError') return; 
-    }
-
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(captionText)}`, '_blank');
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
 
   if (loading) return <Loader fullScreen />;
