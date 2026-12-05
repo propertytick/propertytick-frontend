@@ -273,48 +273,79 @@ export default function PropertyDetailPage() {
     return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   };
 
-  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
-  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
-  // ==================== WHATSAPP SHARE FUNCTION (SINGLE NEWS-STYLE PREVIEW CARD) ====================
-  const handleWhatsAppShare = () => {
+ 
+  // ==================== WHATSAPP SHARE FUNCTION (PORTRAIT POSTER + CLEAN CAPTION) ====================
+  const handleWhatsAppShare = async () => {
     if (!property) return;
 
     const owner = property.listedBy || property.owner;
     const dealerName = owner?.fullName || 'Verified Partner';
     const cleanPhone = String(owner?.phone || '').replace(/\D/g, '').slice(-10);
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
-    const cityText = [property.location?.city, property.location?.state].filter(Boolean).join(', ');
 
-    // ✅ Universal Emojis (Windows 10/11, Android, iOS & WhatsApp Web sab par 100% visible)
+    const roleMap = {
+      broker: 'Property Dealer',
+      colonizer: 'Real Estate Developer',
+      builder: 'Real Estate Builder',
+      owner: 'Property Owner',
+      buyer: 'Property Owner',
+      advocate: 'Legal Advisor',
+      typist: 'Document Writer',
+      stamp_vendor: 'Stamp Vendor',
+      rent: 'Property Owner',
+    };
+    const roleLabel = roleMap[owner?.role] || 'Verified Partner';
+
+   
     const E = {
-      house: String.fromCodePoint(0x1F3E0), // 🏠
-      check: String.fromCodePoint(0x2705),  // ✅
-      pin: String.fromCodePoint(0x1F4CC),   // 📌
-      ruler: String.fromCodePoint(0x1F4D0), // 📐
-      loc: String.fromCodePoint(0x1F4CD),   // 📍
       user: String.fromCodePoint(0x1F464),  // 👤
       phone: String.fromCodePoint(0x1F4DE), // 📞
       chat: String.fromCodePoint(0x1F4AC),  // 💬
-      point: String.fromCodePoint(0x1F449), // 👉
+      lock: String.fromCodePoint(0x1F512),  // 🔒
     };
 
-    const shareText = [
+    const captionText = [
       `${propertyUrl}`,
       ``,
-      `${E.house} *PropertyTick.com* ${E.check}`,
-      `*${property.title}*`,
-      `${E.pin} Type: *${property.propertyType?.toUpperCase()}* (${property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale'})`,
-      `${E.ruler} Size: *${property.area?.value} ${property.area?.unit}*`,
-      `${E.loc} City: *${cityText}*`,
-      ``,
-      `${E.user} *${dealerName}*`,
-      `${E.phone} Mobile: *+91 ${cleanPhone}*`,
+      `${E.user} *${dealerName}* (${roleLabel})`,
+      cleanPhone ? `${E.phone} Mobile: *+91 ${cleanPhone}*` : '',
       cleanPhone ? `${E.chat} Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
       ``,
-      `${E.point} *Click link above to view all photos & full details*`,
-    ].filter((line, idx, arr) => !(line === '' && arr[idx - 1] === '')).join('\n');
+      `${E.lock} *Secure & OTP Verified • PropertyTick.com*`,
+    ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
-    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(shareText)}`, '_blank');
+    try {
+      const toastId = toast.loading('Preparing property card...');
+      const blob = await generateCardBlob(property, owner);
+      toast.dismiss(toastId);
+
+      if (blob) {
+        const file = new File([blob], `PropertyTick-${property._id}.png`, { type: 'image/png' });
+
+        
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            text: captionText,
+          });
+          return;
+        }
+
+        
+        const downloadUrl = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = downloadUrl;
+        a.download = `PropertyTick-${property._id}.png`;
+        a.click();
+        URL.revokeObjectURL(downloadUrl);
+        toast.success('Poster downloaded! Attach it in WhatsApp.');
+      }
+    } catch (err) {
+      toast.dismiss();
+      if (err?.name === 'AbortError') return; 
+    }
+
+    window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(captionText)}`, '_blank');
   };
 
   if (loading) return <Loader fullScreen />;
