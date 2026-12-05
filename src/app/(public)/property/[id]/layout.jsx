@@ -30,19 +30,22 @@ export async function generateMetadata({ params }) {
     const purpose = property.listingPurpose === 'rent' ? 'FOR RENT' : 'FOR SALE';
     const propType = safeText(property.propertyType, 'PROPERTY').toUpperCase().slice(0, 16);
 
-    const roleMap = {
-      broker: 'PROPERTY DEALER',
-      colonizer: 'REAL ESTATE DEVELOPER',
-      builder: 'REAL ESTATE BUILDER',
-      owner: 'PROPERTY OWNER',
-      buyer: 'PROPERTY OWNER',
-      advocate: 'LEGAL ADVISOR',
-      typist: 'DOCUMENT WRITER',
-      stamp_vendor: 'STAMP VENDOR',
-      rent: 'PROPERTY OWNER',
-    };
-    const roleLabel = roleMap[owner.role] || 'VERIFIED PARTNER';
-
+    const role = String(owner?.role || '').toLowerCase();
+    const isRent = property?.listingPurpose === 'rent';
+    const isProject =
+      role === 'colonizer' ||
+      role === 'builder' ||
+      property?.propertyType === 'project' ||
+      Boolean(property?.projectName || property?.isProject);
+    const roleLabel = isProject
+      ? 'CONTACT PERSON'
+      : role === 'broker' || role === 'agent' || role === 'dealer'
+      ? isRent
+        ? 'RENT DEALER'
+        : 'PROPERTY DEALER'
+      : 'CONTACT';
+	
+	
     // 420+ Dynamic Rich Background Colors
     const idSeed = parseInt(String(id).slice(-6), 16) || 0;
     const randomSeed = Math.floor(Math.random() * 420);

@@ -222,17 +222,23 @@ export default function PropertyDetailPage() {
     roundRect(76, 1030, 928, 136, 22);
     ctx.fill();
 
-    const roleMap = {
-      broker: 'PROPERTY DEALER',
-      colonizer: 'REAL ESTATE DEVELOPER',
-      builder: 'REAL ESTATE BUILDER',
-      owner: 'PROPERTY OWNER',
-      buyer: 'PROPERTY OWNER',
-      advocate: 'Legal Advisor',
-      typist: 'Document Writer',
-      stamp_vendor: 'Stamp Vendor',
-    };
-    const roleLabel = roleMap[dealer?.role] || 'PROPERTY ADVISOR';
+    // ==================== SMART ROLE LABEL HELPER ====================
+  const getContactRoleLabel = (prop, dealer) => {
+    const role = String(dealer?.role || '').toLowerCase();
+    const isRent = prop?.listingPurpose === 'rent';
+    const isProject =
+      role === 'colonizer' ||
+      role === 'builder' ||
+      prop?.propertyType === 'project' ||
+      Boolean(prop?.projectName || prop?.isProject);
+
+    if (isProject) return 'Contact Person';
+    if (role === 'broker' || role === 'agent' || role === 'dealer') {
+      return isRent ? 'Rent Dealer' : 'Property Dealer';
+    }
+    return 'Contact';
+  };
+    const roleLabel = getContactRoleLabel(prop, dealer);
 
     ctx.fillStyle = '#fb923c';
     ctx.font = 'bold 20px Arial';
@@ -274,6 +280,8 @@ export default function PropertyDetailPage() {
     const owner = property.listedBy || property.owner || {};
     const dealerName = owner?.fullName || 'Verified Partner';
     const propertyUrl = `https://propertytick.com/property/${property._id}`;
+	
+	
 
     // Collect ALL unique 10-digit mobile numbers from owner/dealer & property/project fields
     const rawPhones = [
@@ -300,18 +308,23 @@ export default function PropertyDetailPage() {
     const primaryPhone = allPhones[0] || '';
     const formattedPhones = allPhones.map((p) => `+91 ${p}`).join(' / ');
 
-    const roleMap = {
-      broker: 'Property Dealer',
-      colonizer: 'Real Estate Developer',
-      builder: 'Real Estate Builder',
-      owner: 'Property Owner',
-      buyer: 'Property Owner',
-      advocate: 'Legal Advisor',
-      typist: 'Document Writer',
-      stamp_vendor: 'Stamp Vendor',
-      rent: 'Property Owner',
-    };
-    const roleLabel = roleMap[owner?.role] || 'Verified Partner';
+    // ==================== SMART ROLE LABEL HELPER ====================
+  const getContactRoleLabel = (prop, dealer) => {
+    const role = String(dealer?.role || '').toLowerCase();
+    const isRent = prop?.listingPurpose === 'rent';
+    const isProject =
+      role === 'colonizer' ||
+      role === 'builder' ||
+      prop?.propertyType === 'project' ||
+      Boolean(prop?.projectName || prop?.isProject);
+
+    if (isProject) return 'Contact Person';
+    if (role === 'broker' || role === 'agent' || role === 'dealer') {
+      return isRent ? 'Rent Dealer' : 'Property Dealer';
+    }
+    return 'Contact';
+  };
+    const roleLabel = getContactRoleLabel(property, owner);
 
     const purposeLabel = property.listingPurpose === 'rent' ? 'For Rent' : 'For Sale';
     const propTypeLabel = property.propertyType
