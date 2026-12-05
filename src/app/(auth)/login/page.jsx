@@ -59,13 +59,22 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.message || err.response?.data?.error || 'Invalid credentials. Please try again.';
-      
-      toast.error(errorMessage, { 
-        duration: 5000, 
+      const errorData = err.response?.data;
+      const errorMessage = errorData?.message || errorData?.error || 'Invalid credentials. Please try again.';
+
+      toast.error(errorMessage, {
+        duration: 7000,
         position: 'top-center',
-        id: 'login-error' 
+        id: 'login-error',
       });
+
+      if (errorData?.code === 'PASSWORD_LOCKED' || err.response?.status === 423) {
+        if (/^[6-9]\d{9}$/.test(identifier.trim())) {
+          setPhone(identifier.trim());
+        }
+        setMethod('mobile');
+        setStep('input');
+      }
     } finally {
       setLoading(false);
     }
@@ -113,7 +122,9 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Invalid OTP', { duration: 8000 });
+      toast.error(err.response?.data?.message || 'Invalid OTP', {
+        duration: 8000,
+      });
     } finally {
       setLoading(false);
     }
@@ -161,12 +172,10 @@ export default function LoginPage() {
         router.push('/dashboard');
       }
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Invalid OTP', {
-		  duration: 8000 
-    });
-    } finally {
-      setLoading(false);
-    }
+    toast.error(err.response?.data?.message || 'Invalid OTP', { duration: 8000 });
+  } finally {
+    setLoading(false);
+  }
   };
 
   const handleResend = async () => {
