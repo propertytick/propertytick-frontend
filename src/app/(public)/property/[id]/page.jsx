@@ -39,10 +39,234 @@ export default function PropertyDetailPage() {
     };
     if (id) fetchProperty();
   }, [id, router]);
-
-  // ==================== WHATSAPP SHARE (1-CLICK NEWS LINK CARD) ====================
   
-  const handleWhatsAppShare = () => {
+  // ==================== 420+ COLORS BRANDED POSTER GENERATOR ====================
+  const generateCardFile = async (prop, dealer) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+
+    // 1. 420+ Unique Dark Rich Gradients
+    const idNum = parseInt(String(prop._id || '').slice(-6), 16) || Math.floor(Math.random() * 420);
+    const hue = ((idNum * 7) + Math.floor(Math.random() * 360)) % 360;
+    const grad = ctx.createLinearGradient(0, 0, 1080, 1350);
+    grad.addColorStop(0, `hsl(${hue}, 82%, 32%)`);
+    grad.addColorStop(1, `hsl(${(hue + 45) % 360}, 85%, 16%)`);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1080, 1350);
+
+    // Subtle Dot Pattern
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.08)';
+    for (let x = 30; x < 1080; x += 40) {
+      for (let y = 30; y < 1350; y += 40) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    const roundRect = (x, y, w, h, r) => {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    };
+
+    // 2. Top Branding Header
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+    roundRect(44, 40, 992, 108, 24);
+    ctx.fill();
+
+    // Left Side Company Logo
+    ctx.save();
+    ctx.fillStyle = '#ffffff';
+    roundRect(62, 54, 80, 80, 18);
+    ctx.fill();
+    ctx.clip();
+
+    let logoLoaded = false;
+    for (const logoPath of ['/logo.png', '/images/logo.png', '/logo.jpg', '/favicon.ico']) {
+      try {
+        const logoImg = new Image();
+        await new Promise((resolve, reject) => {
+          logoImg.onload = resolve;
+          logoImg.onerror = reject;
+          logoImg.src = logoPath;
+        });
+        ctx.drawImage(logoImg, 66, 58, 72, 72);
+        logoLoaded = true;
+        break;
+      } catch {}
+    }
+    if (!logoLoaded) {
+      ctx.fillStyle = '#1d4ed8';
+      ctx.font = '900 34px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('PT', 102, 106);
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 38px Arial';
+    ctx.fillText('PropertyTick', 160, 96);
+    ctx.fillStyle = '#fde68a';
+    ctx.font = '600 19px Arial';
+    ctx.fillText("India's Trusted Real Estate Network", 160, 124);
+
+    // Website Pill
+    ctx.fillStyle = '#ffffff';
+    roundRect(750, 66, 266, 56, 28);
+    ctx.fill();
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('propertytick.com', 883, 102);
+
+    // 3. Main White Card
+    ctx.fillStyle = '#ffffff';
+    roundRect(44, 174, 992, 1098, 32);
+    ctx.fill();
+
+    // 4. First Property Photo
+    const photoUrl = prop.photos?.[0];
+    ctx.save();
+    roundRect(44, 174, 992, 540, 32);
+    ctx.clip();
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(44, 174, 992, 540);
+
+    if (photoUrl) {
+      try {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          img.src = photoUrl;
+        });
+        const scale = Math.max(992 / img.width, 540 / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, 44 + (992 - w) / 2, 174 + (540 - h) / 2, w, h);
+      } catch {}
+    }
+    ctx.restore();
+
+    // Purpose Badge
+    const isRent = prop.listingPurpose === 'rent';
+    ctx.fillStyle = isRent ? '#2563eb' : '#ea580c';
+    roundRect(72, 202, 210, 52, 14);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 24px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(isRent ? 'FOR RENT' : 'FOR SALE', 177, 236);
+
+    // Verified Badge
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    roundRect(780, 202, 228, 52, 14);
+    ctx.fill();
+    ctx.fillStyle = '#34d399';
+    ctx.font = 'bold 22px Arial';
+    ctx.fillText('✓ Verified', 894, 236);
+
+    // 5. Property Type Badge + Title
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#eff6ff';
+    roundRect(76, 742, 260, 48, 12);
+    ctx.fill();
+    ctx.fillStyle = '#1d4ed8';
+    ctx.font = 'bold 24px Arial';
+    const propTypeLabel = (prop.propertyType || 'Property').toUpperCase();
+    ctx.fillText(`🏷️ ${propTypeLabel}`, 94, 774);
+
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 38px Arial';
+    ctx.fillText((prop.title || 'Verified Property').slice(0, 42), 76, 840);
+
+    // 6. Size & City Boxes
+    ctx.fillStyle = '#f8fafc';
+    roundRect(76, 874, 450, 126, 18);
+    ctx.fill();
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText('📐 PROPERTY SIZE', 100, 916);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 30px Arial';
+    ctx.fillText(`${prop.area?.value || 0} ${prop.area?.unit || ''}`, 100, 968);
+
+    ctx.fillStyle = '#f8fafc';
+    roundRect(554, 874, 450, 126, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText('🏙️ CITY / LOCATION', 578, 916);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = '900 28px Arial';
+    const cityStr = [prop.location?.city, prop.location?.state].filter(Boolean).join(', ') || 'India';
+    ctx.fillText(cityStr.slice(0, 24), 578, 968);
+
+    // 7. Dealer Footer Box
+    ctx.fillStyle = '#0f172a';
+    roundRect(76, 1030, 928, 136, 22);
+    ctx.fill();
+
+    const roleMap = {
+      broker: 'PROPERTY DEALER',
+      colonizer: 'REAL ESTATE DEVELOPER',
+      builder: 'REAL ESTATE BUILDER',
+      owner: 'PROPERTY OWNER',
+      buyer: 'PROPERTY OWNER',
+      advocate: 'Legal Advisor',
+      typist: 'Document Writer',
+      stamp_vendor: 'Stamp Vendor',
+    };
+    const roleLabel = roleMap[dealer?.role] || 'PROPERTY ADVISOR';
+
+    ctx.fillStyle = '#fb923c';
+    ctx.font = 'bold 20px Arial';
+    ctx.fillText(roleLabel.toUpperCase(), 106, 1076);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 32px Arial';
+    ctx.fillText(`👤 ${dealer?.fullName || 'Verified Partner'}`, 106, 1128);
+
+    const cleanPhone = String(dealer?.phone || '').replace(/\D/g, '').slice(-10);
+    ctx.fillStyle = '#16a34a';
+    roundRect(650, 1058, 326, 78, 16);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 28px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText(`📱 +91 ${cleanPhone}`, 813, 1107);
+
+    // Bottom Note
+    ctx.fillStyle = '#475569';
+    ctx.font = 'bold 22px Arial';
+    ctx.textAlign = 'center';
+    ctx.fillText('Click link in message to view all photos, price & full details', 540, 1226);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 30px Arial';
+    ctx.fillText('✓ Verified & OTP-Secured Listing • PropertyTick.com', 540, 1320);
+
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+    return new File([blob], `PropertyTick-${prop._id}.jpg`, { type: 'image/jpeg' });
+  };
+
+  // ==================== DIRECT IMAGE + CAPTION SHARE (NO DOWNLOAD) ====================
+  const handleWhatsAppShare = async () => {
     if (!property) return;
 
     const owner = property.listedBy || property.owner;
@@ -63,25 +287,36 @@ export default function PropertyDetailPage() {
     };
     const roleLabel = roleMap[owner?.role] || 'Verified Partner';
 
-    const E = {
-      user: String.fromCodePoint(0x1F464),  // 👤
-      phone: String.fromCodePoint(0x1F4DE), // 📞
-      chat: String.fromCodePoint(0x1F4AC),  // 💬
-      lock: String.fromCodePoint(0x1F512),  // 🔒
-    };
-
     const message = [
       `${propertyUrl}`,
       ``,
-      `${E.user} *${dealerName}* (${roleLabel})`,
-      cleanPhone ? `${E.phone} Mobile: *+91 ${cleanPhone}*` : '',
-      cleanPhone ? `${E.chat} Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
+      `👤 *${dealerName}* (${roleLabel})`,
+      cleanPhone ? `📞 Mobile: *+91 ${cleanPhone}*` : '',
+      cleanPhone ? `💬 Chat on WhatsApp: https://wa.me/91${cleanPhone}` : '',
       ``,
-      `${E.lock} *Secure & OTP Verify Property Website • PropertyTick.com*`,
+      `🔒 *Secure & OTP Verify Property Website • PropertyTick.com*`,
     ].filter((line, idx, arr) => line !== null && !(line === '' && arr[idx - 1] === '')).join('\n');
 
+    try {
+      const posterFile = await generateCardFile(property, owner);
+      if (navigator.canShare && navigator.canShare({ files: [posterFile] })) {
+        await navigator.share({
+          files: [posterFile],
+          text: message,
+        });
+        return;
+      }
+    } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+
+    // Fallback for browsers that do not support direct file share
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(message)}`, '_blank');
   };
+
+  // ==================== WHATSAPP SHARE (1-CLICK NEWS LINK CARD) ====================
+  
+  
 
   if (loading) return <Loader fullScreen />;
   if (!property) return null;
