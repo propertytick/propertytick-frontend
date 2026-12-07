@@ -4,8 +4,12 @@ import { Toaster } from 'react-hot-toast';
 import Providers from '@/components/Providers';
 
 export const metadata = {
-  title: 'PropertyTick | Hyperlocal Property Platform',
-  description: 'Find, list, and close property deals with verified brokers, advocates, and colonizers.',
+  title: 'Propertytick - Find your perfect property deal',
+  description: '...',
+  icons: {
+    icon: '/favicon.svg',
+    apple: '/favicon.svg',
+  },
 };
 
 const GA_MEASUREMENT_ID = 'G-NWPS65PDX2'; 
