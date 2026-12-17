@@ -255,14 +255,14 @@ useEffect(() => {
       {step === 3 && (
         <div className="space-y-6">
           <div className="bg-white p-5 rounded-xl border">
-            <h2 className="font-bold text-base mb-4">1. Live Photos (Teeno Parties)</h2>
+            <h2 className="font-bold text-base mb-4">1. Live Photos (All Three Parties)</h2>
             <WebCameraCapture label={mode === 'sale' ? 'Seller' : 'Owner'} onPhotoCaptured={setParty1Photo} />
             <WebCameraCapture label={mode === 'sale' ? 'Buyer' : 'Tenant'} onPhotoCaptured={setParty2Photo} />
             <WebCameraCapture label="Property / Rent Dealer (Broker)" onPhotoCaptured={setBrokerPhoto} />
           </div>
 
           <div className="bg-white p-5 rounded-xl border">
-            <h2 className="font-bold text-base mb-4">2. Aadhaar OTP Verification (Dono Parties)</h2>
+            <h2 className="font-bold text-base mb-4">2. Aadhaar OTP Verification (Both Parties)</h2>
             <AadhaarVerificationWeb
               dealId={dealId}
               party={mode === 'sale' ? 'seller' : 'owner'}
