@@ -305,16 +305,22 @@ export default function DealVerificationPage() {
               </div>
 
               {paymentType === 'advance' ? (
-                <input
-                  className="w-full border rounded-lg p-2.5 text-sm"
-                  type="number"
-                  min={0}
-                  max={saleForm.totalAmount ? Number(saleForm.totalAmount) : undefined}
-                  placeholder="Advance / Sai Amount (₹) - Max 100%"
-                  required
-                  value={saleForm.advanceAmount}
-                  onChange={(e) => setSaleForm({ ...saleForm, advanceAmount: e.target.value })}
-                />
+               <input
+  className="w-full border rounded-lg p-2.5 text-sm"
+  type="number"
+  min={0}
+  max={saleForm.totalAmount ? Number(saleForm.totalAmount) : undefined}
+  placeholder="Advance / Sai Amount (₹) - Max 100%"
+  required
+  value={saleForm.advanceAmount}
+  onChange={(e) => {
+    const val = e.target.value;
+    const maxAdv = Number(saleForm.totalAmount) || 0;
+    if (val === '' || Number(val) <= maxAdv) {
+      setSaleForm({ ...saleForm, advanceAmount: val });
+    }
+  }}
+/>
               ) : (
                 <input
                   className="w-full border rounded-lg p-2.5 text-sm bg-green-50 text-green-800 font-semibold"
