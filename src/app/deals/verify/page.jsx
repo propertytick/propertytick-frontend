@@ -1,8 +1,10 @@
 'use client';
-import React, { useState } from 'react';
+
 import WebCameraCapture from '../../../components/WebCameraCapture';
 import AadhaarVerificationWeb from '../../../components/AadhaarVerificationWeb';
 import MultiFileUploaderWeb from '../../../components/MultiFileUploaderWeb';
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import {
   initiateDeal,
   verifyDealOtp,
@@ -99,6 +101,16 @@ export default function DealVerificationPage() {
       setLoading(false);
     }
   };
+  
+  const searchParams = useSearchParams();
+
+useEffect(() => {
+  const pid = searchParams.get('propertyId');
+  if (pid) {
+    setSaleForm((prev) => ({ ...prev, propertyId: pid }));
+    setRentForm((prev) => ({ ...prev, propertyId: pid }));
+  }
+}, [searchParams]);
 
   const handleVerifyMobileOtp = async () => {
     if (otp.length !== 6) return alert('6 digit OTP enter karein.');

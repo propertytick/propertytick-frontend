@@ -347,6 +347,14 @@ export default function DashboardPage() {
     >
       <Zap className="w-4 h-4" /> Ad
     </Link>
+	
+	<Link
+                      href={`/deals/verify?propertyId=${p._id}`}
+                      className="p-2 rounded-lg bg-green-50 text-green-700 hover:bg-green-100 transition-all text-sm font-semibold flex items-center gap-1"
+                      title="Verify Deal (Sale / Rent)"
+                    >
+                      <FileText className="w-4 h-4" /> Verify
+                    </Link>
                     
                                             <Link
   href={isColonizer ? `/project/${p._id}/edit` : `/property/${p._id}/edit`}

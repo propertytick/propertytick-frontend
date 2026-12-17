@@ -9,7 +9,7 @@ const getAuthHeaders = () => {
     'Content-Type': 'application/json',
     Authorization: token ? `Bearer ${token}` : '',
   };
-};
+};git commit -m "Add deal verification flow for sale and rent deals"
 
 // ---------- SALE DEAL APIs ----------
 export const initiateDeal = async (dealData) => {
