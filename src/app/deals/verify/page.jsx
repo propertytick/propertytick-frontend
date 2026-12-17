@@ -1,10 +1,9 @@
 'use client';
-
+import React, { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import WebCameraCapture from '../../../components/WebCameraCapture';
 import AadhaarVerificationWeb from '../../../components/AadhaarVerificationWeb';
 import MultiFileUploaderWeb from '../../../components/MultiFileUploaderWeb';
-import React, { useState, useEffect } from 'react';
-import { useSearchParams } from 'next/navigation';
 import {
   initiateDeal,
   verifyDealOtp,
@@ -15,10 +14,16 @@ import {
 } from '../../../lib/dealApi';
 
 export default function DealVerificationPage() {
+  const searchParams = useSearchParams();
   const [mode, setMode] = useState('sale'); // 'sale' | 'rent'
   const [step, setStep] = useState(1); // 1: Form, 2: Mobile OTP, 3: Photos & Aadhaar, 4: Documents
   const [loading, setLoading] = useState(false);
   const [dealId, setDealId] = useState(null);
+
+  // Listed price from URL (for max 2x validation)
+  const [listedPrice, setListedPrice] = useState(null);
+  // Payment mode for sale: 'advance' | 'full'
+  const [paymentType, setPaymentType] = useState('advance');
 
   // Sale Form
   const [saleForm, setSaleForm] = useState({
@@ -51,27 +56,90 @@ export default function DealVerificationPage() {
   const [currentParty, setCurrentParty] = useState('seller');
 
   // Photos & Aadhaar
-  const [party1Photo, setParty1Photo] = useState(null); // Seller / Owner
-  const [party2Photo, setParty2Photo] = useState(null); // Buyer / Tenant
-  const [brokerPhoto, setBrokerPhoto] = useState(null); // Broker / Dealer
+  const [party1Photo, setParty1Photo] = useState(null);
+  const [party2Photo, setParty2Photo] = useState(null);
+  const [brokerPhoto, setBrokerPhoto] = useState(null);
   const [party1AadhaarOk, setParty1AadhaarOk] = useState(false);
   const [party2AadhaarOk, setParty2AadhaarOk] = useState(false);
 
   // Documents
-  const [docType, setDocType] = useState('agreement'); // 'agreement' | 'registry'
+  const [docType, setDocType] = useState('agreement');
   const [files, setFiles] = useState([]);
+
+  useEffect(() => {
+    const pid = searchParams.get('propertyId');
+    const priceParam = searchParams.get('listedPrice');
+    if (pid) {
+      setSaleForm((prev) => ({ ...prev, propertyId: pid }));
+      setRentForm((prev) => ({ ...prev, propertyId: pid }));
+    }
+    if (priceParam && Number(priceParam) > 0) {
+      const numPrice = Number(priceParam);
+      setListedPrice(numPrice);
+      setSaleForm((prev) => ({ ...prev, totalAmount: String(numPrice) }));
+    }
+  }, [searchParams]);
+
+  // If Full Payment selected, keep advanceAmount = totalAmount
+  useEffect(() => {
+    if (paymentType === 'full') {
+      setSaleForm((prev) => ({ ...prev, advanceAmount: prev.totalAmount }));
+    }
+  }, [paymentType, saleForm.totalAmount]);
 
   const handleInitiate = async (e) => {
     e.preventDefault();
+
+    if (mode === 'sale') {
+      const sellerMob = saleForm.sellerMobile.replace(/\D/g, '');
+      const buyerMob = saleForm.buyerMobile.replace(/\D/g, '');
+
+      // 1. Mobile number format & duplicate anti-fraud check
+      if (sellerMob.length !== 10 || buyerMob.length !== 10) {
+        return alert('Please enter valid 10-digit mobile numbers for both Seller and Buyer.');
+      }
+      if (sellerMob === buyerMob) {
+        return alert('Seller and Buyer mobile numbers cannot be the same.');
+      }
+
+      // 2. Total amount validation (max 2x of listed price)
+      const total = Number(saleForm.totalAmount);
+      if (!total || total <= 0) {
+        return alert('Please enter a valid Total Amount.');
+      }
+      if (listedPrice && total > listedPrice * 2) {
+        return alert(
+          `Total Amount cannot exceed double (2x) of listed price (Max: ₹${(listedPrice * 2).toLocaleString('en-IN')}).`
+        );
+      }
+
+      // 3. Advance / Full Payment validation (max 100% of total amount)
+      const advance = paymentType === 'full' ? total : Number(saleForm.advanceAmount);
+      if (isNaN(advance) || advance < 0) {
+        return alert('Please enter a valid Advance Amount.');
+      }
+      if (advance > total) {
+        return alert('Advance Amount cannot be more than Total Amount (100%).');
+      }
+    } else {
+      const tenantMob = rentForm.tenantMobile.replace(/\D/g, '');
+      if (tenantMob.length !== 10) {
+        return alert('Please enter a valid 10-digit Tenant mobile number.');
+      }
+    }
+
     setLoading(true);
     try {
       if (mode === 'sale') {
+        const total = Number(saleForm.totalAmount);
+        const advance = paymentType === 'full' ? total : Number(saleForm.advanceAmount);
         const res = await initiateDeal({
           propertyId: saleForm.propertyId,
           seller: { name: saleForm.sellerName, mobile: saleForm.sellerMobile },
           buyer: { name: saleForm.buyerName, mobile: saleForm.buyerMobile },
-          totalAmount: Number(saleForm.totalAmount),
-          advanceAmount: Number(saleForm.advanceAmount),
+          totalAmount: total,
+          advanceAmount: advance,
+          paymentType, // 'advance' | 'full'
           agreementDate: saleForm.agreementDate,
           expectedRegistryDate: saleForm.expectedRegistryDate,
         });
@@ -79,7 +147,7 @@ export default function DealVerificationPage() {
           setDealId(res.data.dealId);
           setCurrentParty('seller');
           setStep(2);
-        } else alert(res.message || 'Deal initiate nahi hui.');
+        } else alert(res.message || 'Failed to initiate deal.');
       } else {
         const res = await initiateRentDeal({
           propertyId: rentForm.propertyId,
@@ -95,30 +163,20 @@ export default function DealVerificationPage() {
           setDealId(res.data.rentDealId);
           setCurrentParty('tenant');
           setStep(2);
-        } else alert(res.message || 'Rent deal initiate nahi hui.');
+        } else alert(res.message || 'Failed to initiate rent deal.');
       }
     } finally {
       setLoading(false);
     }
   };
-  
-  const searchParams = useSearchParams();
-
-useEffect(() => {
-  const pid = searchParams.get('propertyId');
-  if (pid) {
-    setSaleForm((prev) => ({ ...prev, propertyId: pid }));
-    setRentForm((prev) => ({ ...prev, propertyId: pid }));
-  }
-}, [searchParams]);
 
   const handleVerifyMobileOtp = async () => {
-    if (otp.length !== 6) return alert('6 digit OTP enter karein.');
+    if (otp.length !== 6) return alert('Enter 6-digit OTP.');
     setLoading(true);
     try {
       if (mode === 'sale') {
         const res = await verifyDealOtp(dealId, otp, currentParty);
-        if (!res.success) return alert(res.message || 'OTP galat hai.');
+        if (!res.success) return alert(res.message || 'Invalid OTP.');
         setOtp('');
         if (currentParty === 'seller') setCurrentParty('buyer');
         else if (currentParty === 'buyer' && res.data?.deal?.brokerOtpRequired) {
@@ -126,7 +184,7 @@ useEffect(() => {
         } else setStep(3);
       } else {
         const res = await verifyRentDealOtp(dealId, otp, currentParty);
-        if (!res.success) return alert(res.message || 'OTP galat hai.');
+        if (!res.success) return alert(res.message || 'Invalid OTP.');
         setOtp('');
         if (currentParty === 'tenant') setCurrentParty('owner');
         else if (currentParty === 'owner' && res.data?.rentDeal?.brokerOtpRequired) {
@@ -142,10 +200,9 @@ useEffect(() => {
     party1Photo && party2Photo && brokerPhoto && party1AadhaarOk && party2AadhaarOk;
 
   const handleSubmitDocs = async () => {
-    if (files.length === 0) return alert('Kam se kam 1 document upload karein.');
+    if (files.length === 0) return alert('Please upload at least 1 document.');
     setLoading(true);
     try {
-      // Note: Production mein Cloudinary upload URLs bhejne honge
       const fileUrls = files.map((f) => f.uri);
       const res =
         mode === 'sale'
@@ -153,7 +210,7 @@ useEffect(() => {
           : await uploadRentDealDocuments(dealId, fileUrls);
 
       if (res.success) {
-        alert('Deal verification aur documents successfully submit ho gaye!');
+        alert('Deal verification and documents submitted successfully!');
       } else {
         alert(res.message || 'Upload failed.');
       }
@@ -197,20 +254,84 @@ useEffect(() => {
         <form onSubmit={handleInitiate} className="bg-white p-5 rounded-xl border space-y-3">
           {mode === 'sale' ? (
             <>
-              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Property ID" required value={saleForm.propertyId} onChange={(e) => setSaleForm({ ...saleForm, propertyId: e.target.value })} />
+              <input className="w-full border rounded-lg p-2.5 text-sm bg-gray-50" placeholder="Property ID" required value={saleForm.propertyId} onChange={(e) => setSaleForm({ ...saleForm, propertyId: e.target.value })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Seller Name" value={saleForm.sellerName} onChange={(e) => setSaleForm({ ...saleForm, sellerName: e.target.value })} />
-              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Seller Mobile" required value={saleForm.sellerMobile} onChange={(e) => setSaleForm({ ...saleForm, sellerMobile: e.target.value })} />
+              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Seller Mobile (10 digits)" maxLength={10} required value={saleForm.sellerMobile} onChange={(e) => setSaleForm({ ...saleForm, sellerMobile: e.target.value.replace(/\D/g, '') })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Buyer Name" value={saleForm.buyerName} onChange={(e) => setSaleForm({ ...saleForm, buyerName: e.target.value })} />
-              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Buyer Mobile" required value={saleForm.buyerMobile} onChange={(e) => setSaleForm({ ...saleForm, buyerMobile: e.target.value })} />
-              <input className="w-full border rounded-lg p-2.5 text-sm" type="number" placeholder="Total Amount (₹)" value={saleForm.totalAmount} onChange={(e) => setSaleForm({ ...saleForm, totalAmount: e.target.value })} />
-              <input className="w-full border rounded-lg p-2.5 text-sm" type="number" placeholder="Advance / Sai Amount (₹)" value={saleForm.advanceAmount} onChange={(e) => setSaleForm({ ...saleForm, advanceAmount: e.target.value })} />
+              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Buyer Mobile (10 digits)" maxLength={10} required value={saleForm.buyerMobile} onChange={(e) => setSaleForm({ ...saleForm, buyerMobile: e.target.value.replace(/\D/g, '') })} />
+
+              <div>
+                <input
+                  className="w-full border rounded-lg p-2.5 text-sm"
+                  type="number"
+                  min={1}
+                  max={listedPrice ? listedPrice * 2 : undefined}
+                  placeholder="Total Amount (₹)"
+                  required
+                  value={saleForm.totalAmount}
+                  onChange={(e) => setSaleForm({ ...saleForm, totalAmount: e.target.value })}
+                />
+                {listedPrice && (
+                  <p className="text-xs text-gray-500 mt-1">
+                    Listed Price: ₹{listedPrice.toLocaleString('en-IN')} | Max Allowed (2x): ₹{(listedPrice * 2).toLocaleString('en-IN')}
+                  </p>
+                )}
+              </div>
+
+              {/* Payment Type Switch */}
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPaymentType('advance')}
+                  className={`flex-1 py-2 rounded-lg text-xs font-semibold border ${
+                    paymentType === 'advance'
+                      ? 'bg-blue-50 border-blue-600 text-blue-700'
+                      : 'bg-gray-50 border-gray-200 text-gray-600'
+                  }`}
+                >
+                  Advance / Sai Payment
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentType('full')}
+                  className={`flex-1 py-2 rounded-lg text-xs font-semibold border ${
+                    paymentType === 'full'
+                      ? 'bg-green-50 border-green-600 text-green-700'
+                      : 'bg-gray-50 border-gray-200 text-gray-600'
+                  }`}
+                >
+                  Final Deal (Full Payment)
+                </button>
+              </div>
+
+              {paymentType === 'advance' ? (
+                <input
+                  className="w-full border rounded-lg p-2.5 text-sm"
+                  type="number"
+                  min={0}
+                  max={saleForm.totalAmount ? Number(saleForm.totalAmount) : undefined}
+                  placeholder="Advance / Sai Amount (₹) - Max 100%"
+                  required
+                  value={saleForm.advanceAmount}
+                  onChange={(e) => setSaleForm({ ...saleForm, advanceAmount: e.target.value })}
+                />
+              ) : (
+                <input
+                  className="w-full border rounded-lg p-2.5 text-sm bg-green-50 text-green-800 font-semibold"
+                  type="number"
+                  readOnly
+                  value={saleForm.totalAmount}
+                  placeholder="Full Payment Amount (₹)"
+                />
+              )}
+
               <input className="w-full border rounded-lg p-2.5 text-sm" type="date" value={saleForm.expectedRegistryDate} onChange={(e) => setSaleForm({ ...saleForm, expectedRegistryDate: e.target.value })} />
             </>
           ) : (
             <>
-              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Property ID" required value={rentForm.propertyId} onChange={(e) => setRentForm({ ...rentForm, propertyId: e.target.value })} />
+              <input className="w-full border rounded-lg p-2.5 text-sm bg-gray-50" placeholder="Property ID" required value={rentForm.propertyId} onChange={(e) => setRentForm({ ...rentForm, propertyId: e.target.value })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Tenant Name" value={rentForm.tenantName} onChange={(e) => setRentForm({ ...rentForm, tenantName: e.target.value })} />
-              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Tenant Mobile" required value={rentForm.tenantMobile} onChange={(e) => setRentForm({ ...rentForm, tenantMobile: e.target.value })} />
+              <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Tenant Mobile (10 digits)" maxLength={10} required value={rentForm.tenantMobile} onChange={(e) => setRentForm({ ...rentForm, tenantMobile: e.target.value.replace(/\D/g, '') })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" type="number" placeholder="Monthly Rent (₹)" required value={rentForm.monthlyRent} onChange={(e) => setRentForm({ ...rentForm, monthlyRent: e.target.value })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" type="number" placeholder="Security Deposit (₹)" value={rentForm.securityDeposit} onChange={(e) => setRentForm({ ...rentForm, securityDeposit: e.target.value })} />
               <input className="w-full border rounded-lg p-2.5 text-sm" type="number" placeholder="Maintenance Charges (₹)" value={rentForm.maintenanceCharges} onChange={(e) => setRentForm({ ...rentForm, maintenanceCharges: e.target.value })} />
