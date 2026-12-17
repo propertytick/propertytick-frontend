@@ -9,6 +9,7 @@ const getAuthHeaders = () => {
     'Content-Type': 'application/json',
     Authorization: token ? `Bearer ${token}` : '',
   };
+  };
 
 // ---------- SALE DEAL APIs ----------
 export const initiateDeal = async (dealData) => {
