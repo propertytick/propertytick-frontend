@@ -4,7 +4,6 @@ import React, { useState, useRef } from 'react';
 export default function WebCameraCapture({ label, onPhotoCaptured }) {
   const [preview, setPreview] = useState(null);
   const cameraInputRef = useRef(null);
-  const galleryInputRef = useRef(null);
 
   const handleFile = (file) => {
     if (!file) return;
@@ -26,19 +25,12 @@ export default function WebCameraCapture({ label, onPhotoCaptured }) {
         {label} Photo *
       </label>
 
-      {/* Hidden inputs for Camera & Gallery */}
+      {/* Hidden input strictly for Live Camera */}
       <input
         ref={cameraInputRef}
         type="file"
         accept="image/*"
         capture="user"
-        className="hidden"
-        onChange={(e) => handleFile(e.target.files?.[0])}
-      />
-      <input
-        ref={galleryInputRef}
-        type="file"
-        accept="image/*"
         className="hidden"
         onChange={(e) => handleFile(e.target.files?.[0])}
       />
@@ -55,22 +47,13 @@ export default function WebCameraCapture({ label, onPhotoCaptured }) {
           </button>
         </div>
       ) : (
-        <div className="flex gap-3">
-          <button
-            type="button"
-            onClick={() => cameraInputRef.current?.click()}
-            className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm"
-          >
-            📷 Live Camera
-          </button>
-          <button
-            type="button"
-            onClick={() => galleryInputRef.current?.click()}
-            className="flex-1 bg-slate-600 hover:bg-slate-700 text-white font-semibold py-3 rounded-lg text-sm"
-          >
-            🖼️ Gallery
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => cameraInputRef.current?.click()}
+          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg text-sm"
+        >
+          📷 Live Camera
+        </button>
       )}
     </div>
   );
