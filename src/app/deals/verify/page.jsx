@@ -261,27 +261,32 @@ export default function DealVerificationPage() {
               <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Buyer Mobile (10 digits)" maxLength={10} required value={saleForm.buyerMobile} onChange={(e) => setSaleForm({ ...saleForm, buyerMobile: e.target.value.replace(/\D/g, '') })} />
 
               <div>
-                <input
-  className="w-full border rounded-lg p-2.5 text-sm"
-  type="text"
-  inputMode="numeric"
-  placeholder="Total Amount (₹)"
-  required
-  value={saleForm.totalAmount}
-  onChange={(e) => {
-    const val = e.target.value.replace(/\D/g, '');
-    const maxAllowed = listedPrice ? listedPrice * 2 : 1000000000;
-    if (val === '' || Number(val) <= maxAllowed) {
-      setSaleForm({ ...saleForm, totalAmount: val });
-    }
-  }}
-/>
-                {listedPrice && (
-                  <p className="text-xs text-gray-500 mt-1">
-                    Listed Price: ₹{listedPrice.toLocaleString('en-IN')} | Max Allowed (2x): ₹{(listedPrice * 2).toLocaleString('en-IN')}
-                  </p>
-                )}
-              </div>
+  <input
+    className="w-full border rounded-lg p-2.5 text-sm"
+    type="text"
+    inputMode="numeric"
+    placeholder="Total Amount (₹)"
+    required
+    value={saleForm.totalAmount}
+    onChange={(e) => {
+      const val = e.target.value.replace(/\D/g, '');
+      const maxAllowed = listedPrice ? listedPrice * 2 : 1000000000;
+      if (val === '' || Number(val) <= maxAllowed) {
+        setSaleForm({ ...saleForm, totalAmount: val });
+      }
+    }}
+  />
+  {saleForm.totalAmount && (
+    <p className="text-xs font-semibold text-blue-700 mt-1">
+      Entered: ₹{Number(saleForm.totalAmount).toLocaleString('en-IN')}
+    </p>
+  )}
+  {listedPrice && (
+    <p className="text-xs text-gray-500 mt-0.5">
+      Listed Price: ₹{listedPrice.toLocaleString('en-IN')} | Max Allowed (2x): ₹{(listedPrice * 2).toLocaleString('en-IN')}
+    </p>
+  )}
+</div>
 
               {/* Payment Type Switch */}
               <div className="flex gap-2 pt-1">
