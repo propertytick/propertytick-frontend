@@ -17,7 +17,7 @@ export default function AadhaarVerificationWeb({ dealId, party, label, onVerifie
       return;
     }
     setStep(2);
-    alert('Demo Mode: OTP sent! Testing ke liye 123456 use karein.');
+    alert('Demo Mode: OTP sent! Please use 123456 for testing.');
   };
 
   const handleVerifyOtp = async () => {
