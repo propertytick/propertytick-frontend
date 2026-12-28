@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import WebCameraCapture from '../../../components/WebCameraCapture';
 import AadhaarVerificationWeb from '../../../components/AadhaarVerificationWeb';
 import MultiFileUploaderWeb from '../../../components/MultiFileUploaderWeb';
+import Link from 'next/link';
 import {
   initiateDeal,
   verifyDealOtp,
@@ -231,6 +232,21 @@ export default function DealVerificationPage() {
 
   return (
     <div className="max-w-2xl mx-auto p-4 sm:p-6">
+      <div className="flex items-center justify-between mb-4">
+        <Link
+          href="/"
+          className="text-sm font-semibold text-blue-600 hover:underline flex items-center gap-1"
+        >
+          ← Back to Home
+        </Link>
+        <Link
+          href="/dashboard"
+          className="text-sm font-semibold text-slate-600 hover:underline"
+        >
+          Dashboard
+        </Link>
+      </div>
+
       <h1 className="text-2xl font-bold text-slate-900 mb-4">
         Property Deal Verification (Anti-Fraud)
       </h1>
@@ -304,7 +320,10 @@ export default function DealVerificationPage() {
               <div className="flex gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() => setPaymentType('advance')}
+                  onClick={() => {
+                    setPaymentType('advance');
+                    setSaleForm((prev) => ({ ...prev, advanceAmount: '' }));
+                  }}
                   className={`flex-1 py-2 rounded-lg text-xs font-semibold border ${
                     paymentType === 'advance'
                       ? 'bg-blue-50 border-blue-600 text-blue-700'
