@@ -199,11 +199,21 @@ export default function DealVerificationPage() {
   const canGoToDocs =
     party1Photo && party2Photo && brokerPhoto && party1AadhaarOk && party2AadhaarOk;
 
-  const handleSubmitDocs = async () => {
+ const handleSubmitDocs = async () => {
     if (files.length === 0) return alert('Please upload at least 1 document.');
     setLoading(true);
     try {
-      const fileUrls = files.map((f) => f.uri);
+      const fileUrls = files
+        .map((f) => {
+          if (typeof f === 'string') return f;
+          return f.uri || f.url || f.preview || f.dataUrl || f.base64;
+        })
+        .filter(Boolean);
+
+      if (fileUrls.length === 0) {
+        return alert('File data could not be read. Please remove and re-add the files.');
+      }
+
       const res =
         mode === 'sale'
           ? await uploadDealDocuments(dealId, docType, fileUrls)
@@ -261,6 +271,7 @@ export default function DealVerificationPage() {
               <input className="w-full border rounded-lg p-2.5 text-sm" placeholder="Buyer Mobile (10 digits)" maxLength={10} required value={saleForm.buyerMobile} onChange={(e) => setSaleForm({ ...saleForm, buyerMobile: e.target.value.replace(/\D/g, '') })} />
 
               <div>
+  
   <input
     className="w-full border rounded-lg p-2.5 text-sm"
     type="text"
@@ -287,6 +298,7 @@ export default function DealVerificationPage() {
     </p>
   )}
 </div>
+  
 
               {/* Payment Type Switch */}
               <div className="flex gap-2 pt-1">
