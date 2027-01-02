@@ -200,19 +200,66 @@ export default function DealVerificationPage() {
   const canGoToDocs =
     party1Photo && party2Photo && brokerPhoto && party1AadhaarOk && party2AadhaarOk;
 
- const handleSubmitDocs = async () => {
+ // Helper: File ya blob URL ko permanent Base64 Data URL mein convert karein
+  const convertToDataUrl = (item) => {
+    return new Promise(async (resolve) => {
+      try {
+        if (!item) return resolve(null);
+        // Agar pehle se permanent data: ya http/https URL hai
+        if (typeof item === 'string') {
+          if (item.startsWith('data:') || item.startsWith('http://') || item.startsWith('https://')) {
+            return resolve(item);
+          }
+          // Agar blob: URL hai to fetch karke Base64 banayein
+          if (item.startsWith('blob:')) {
+            const resp = await fetch(item);
+            const blob = await resp.blob();
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+            return;
+          }
+        }
+        // Agar File / Blob object hai
+        const rawFile = item.file || (item instanceof Blob ? item : null);
+        if (rawFile) {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(rawFile);
+          return;
+        }
+        // Fallback: item.dataUrl / item.base64 / item.preview / item.url
+        const candidate = item.dataUrl || item.base64 || item.uri || item.url || item.preview;
+        if (typeof candidate === 'string' && candidate.startsWith('blob:')) {
+          const resp = await fetch(candidate);
+          const blob = await resp.blob();
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result);
+          reader.onerror = () => resolve(null);
+          reader.readAsDataURL(blob);
+          return;
+        }
+        return resolve(candidate || null);
+      } catch (err) {
+        console.error('File conversion error:', err);
+        return resolve(null);
+      }
+    });
+  };
+
+  const handleSubmitDocs = async () => {
     if (files.length === 0) return alert('Please upload at least 1 document.');
     setLoading(true);
     try {
-      const fileUrls = files
-        .map((f) => {
-          if (typeof f === 'string') return f;
-          return f.uri || f.url || f.preview || f.dataUrl || f.base64;
-        })
-        .filter(Boolean);
+      const converted = await Promise.all(files.map((f) => convertToDataUrl(f)));
+      const fileUrls = converted.filter(
+        (u) => typeof u === 'string' && !u.startsWith('blob:')
+      );
 
       if (fileUrls.length === 0) {
-        return alert('File data could not be read. Please remove and re-add the files.');
+        return alert('Files could not be converted. Please remove and re-add them.');
       }
 
       const res =

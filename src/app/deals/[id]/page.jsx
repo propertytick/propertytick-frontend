@@ -48,6 +48,11 @@ export default function DealDetailPage() {
 
   // Safe file download handler (fixes Chrome "Check Internet connection" error on large blob/data URIs)
   const handleDownload = async (fileUrl, fileName, key) => {
+	  if (fileUrl.startsWith('blob:')) {
+  toast.error('This old file link has expired. Please re-upload the agreement.');
+  setDownloadingKey(null);
+  return;
+}
     setDownloadingKey(key);
     try {
       let blob;
@@ -137,10 +142,13 @@ export default function DealDetailPage() {
         })
       : 'N/A';
 
-  const sizeText = property.size?.value
-    ? `${property.size.value} ${property.size.unit || ''}`
-    : property.area
-    ? `${property.area} ${property.areaUnit || ''}`
+  const sizeText =
+  typeof property.size === 'object' && property.size !== null
+    ? `${property.size.value || property.size.area || property.size.total || ''} ${property.size.unit || ''}`.trim() || 'Not specified'
+    : typeof property.area === 'object' && property.area !== null
+    ? `${property.area.value || property.area.amount || property.area.total || ''} ${property.area.unit || ''}`.trim() || 'Not specified'
+    : property.size || property.area
+    ? `${property.size || property.area} ${property.areaUnit || ''}`.trim()
     : 'Not specified';
 
   const locationParts = [
