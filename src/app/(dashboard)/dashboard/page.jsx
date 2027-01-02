@@ -435,7 +435,7 @@ export default function DashboardPage() {
                   : 'My Verified & Finalized Deals'}
               </h2>
               <p className="text-xs text-gray-500">
-                Read-only records: Photos and documents cannot be edited or deleted. Download is available for future reference.
+                Read-only records: View full deal details, parties, and download agreements for future reference.
               </p>
             </div>
           </div>
@@ -444,100 +444,42 @@ export default function DashboardPage() {
             <p className="text-sm text-gray-500 text-center py-6">No deals found yet.</p>
           ) : (
             <div className="space-y-4">
-              {deals.map((deal) => (
-                <div key={deal._id} className="border rounded-xl p-4 bg-gray-50">
-                  <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                    <div>
-                      <p className="font-bold text-gray-900">
-                        {deal.property?.title || 'Property Deal'}
-                      </p>
-                      <p className="text-xs text-gray-600">
-                        Seller: {deal.seller?.name} ({deal.seller?.mobile}) | Buyer: {deal.buyer?.name} ({deal.buyer?.mobile})
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className="font-bold text-green-700">
-                        ₹{Number(deal.totalAmount || 0).toLocaleString('en-IN')}
-                      </p>
-                      <span className="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-green-800 capitalize">
-                        {deal.status?.replace(/_/g, ' ')}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Photos (Download Only) */}
-                  {(deal.seller?.photo || deal.buyer?.photo || deal.brokerPhoto) && (
-                    <div className="mb-3">
-                      <p className="text-xs font-semibold text-gray-700 mb-1">
-                        Live Verification Photos
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {deal.seller?.photo && (
-                          <a
-                            href={deal.seller.photo}
-                            download="seller-photo.jpg"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs px-3 py-1.5 rounded-lg bg-white border font-semibold text-blue-700 hover:bg-blue-50"
-                          >
-                            Download Seller Photo
-                          </a>
-                        )}
-                        {deal.buyer?.photo && (
-                          <a
-                            href={deal.buyer.photo}
-                            download="buyer-photo.jpg"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs px-3 py-1.5 rounded-lg bg-white border font-semibold text-blue-700 hover:bg-blue-50"
-                          >
-                            Download Buyer Photo
-                          </a>
-                        )}
-                        {deal.brokerPhoto && (
-                          <a
-                            href={deal.brokerPhoto}
-                            download="broker-photo.jpg"
-                            target="_blank"
-                            rel="noreferrer"
-                            className="text-xs px-3 py-1.5 rounded-lg bg-white border font-semibold text-blue-700 hover:bg-blue-50"
-                          >
-                            Download Dealer Photo
-                          </a>
-                        )}
+              {deals.map((deal) => {
+                const isFinalSale = deal.status === 'registry_completed';
+                return (
+                  <div key={deal._id} className="border rounded-xl p-4 bg-gray-50">
+                    <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <div>
+                        <p className="font-bold text-gray-900">
+                          {deal.property?.title || 'Property Deal'}
+                        </p>
+                        <p className="text-xs text-gray-600">
+                          Seller: {deal.seller?.name} ({deal.seller?.mobile}) | Buyer: {deal.buyer?.name} ({deal.buyer?.mobile})
+                        </p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-green-700">
+                          {isFinalSale
+                            ? `Final Sale: ₹${Number(deal.totalAmount || 0).toLocaleString('en-IN')}`
+                            : `Advance: ₹${Number(deal.advanceAmount || 0).toLocaleString('en-IN')}`}
+                        </p>
+                        <span className="inline-block text-xs font-semibold px-2 py-0.5 rounded bg-green-100 text-green-800 capitalize">
+                          {deal.status?.replace(/_/g, ' ')}
+                        </span>
                       </div>
                     </div>
-                  )}
 
-                  {/* Agreement & Registry Documents (Download Only) */}
-                  <div className="flex flex-wrap gap-2">
-                    {(deal.agreementFiles || []).map((fileUrl, idx) => (
-                      <a
-                        key={`agr-${idx}`}
-                        href={fileUrl}
-                        download={`agreement-${idx + 1}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs px-3 py-1.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700"
+                    <div className="flex items-center justify-end">
+                      <Link
+                        href={`/deals/${deal._id}`}
+                        className="inline-flex items-center gap-2 text-xs px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-all"
                       >
-                        Download Agreement #{idx + 1}
-                      </a>
-                    ))}
-                    {(deal.registryFiles || []).map((fileUrl, idx) => (
-                      <a
-                        key={`reg-${idx}`}
-                        href={fileUrl}
-                        download={`registry-${idx + 1}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-xs px-3 py-1.5 rounded-lg bg-green-600 text-white font-semibold hover:bg-green-700"
-                      >
-                        Download Registry #{idx + 1}
-                      </a>
-                    ))}
+                        <FileText className="w-4 h-4" /> Agreement Detail
+                      </Link>
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>
